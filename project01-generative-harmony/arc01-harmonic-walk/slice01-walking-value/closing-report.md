@@ -1,5 +1,7 @@
 # Slice 01 closing report
 
+CDC accepted all five rows at4fdcd42d; independent record [cdc-verification.md](cdc-verification.md), closing analysis [cdc-retrospective.md](cdc-retrospective.md). CC's proposed-done account below remains preserved as attestation.
+
 Current assignment: cc-prompt-iteration01.md, planning 9f3cbd7, following cc-prompt.md. Source commit: 4fdcd42d8403995258faa91d58588c58fd5420b2 on feat/harmonic-walk. Planning commit pending CDC. Status is CC proposed-done; independent acceptance remains with CDC.
 
 ## Row walk
