@@ -14,7 +14,10 @@ impl Session {
             events,
             ..Default::default()
         };
-        self.ctx.run(input, |ctx| self.grid.show(ctx))
+        let mut output = self.ctx.run_ui(input, |ui| self.grid.show(ui));
+        // Headless input tests have no renderer to consume font texture uploads.
+        output.textures_delta.clear();
+        output
     }
     fn drag(&mut self, from: Pos2, to: Pos2) -> FullOutput {
         let button = |pos, pressed| Event::PointerButton {
@@ -77,6 +80,33 @@ fn zoom_and_fullscreen_controls() {
             .commands
             .iter()
             .any(|cmd| matches!(cmd, ViewportCommand::Fullscreen(true)))
+    );
+}
+
+#[test]
+fn embedded_instances_keep_separate_edits_and_leave_fullscreen_to_host() {
+    let embedded = || Session {
+        grid: Grid::embedded(),
+        ..Session::default()
+    };
+    let mut a = embedded();
+    let mut b = embedded();
+    a.click(pos2(504., 485.));
+    b.click(pos2(625., 27.));
+    assert!(a.grid.patch.sharp && !b.grid.patch.sharp);
+    assert!(a.grid.study == Study::Recipe && b.grid.study == Study::Rhythm);
+    let output = a.frame(vec![Event::Key {
+        key: Key::F,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }]);
+    assert!(
+        !output.viewport_output[&ViewportId::ROOT]
+            .commands
+            .iter()
+            .any(|cmd| matches!(cmd, ViewportCommand::Fullscreen(_)))
     );
 }
 

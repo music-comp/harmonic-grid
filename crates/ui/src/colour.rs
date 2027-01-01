@@ -1,5 +1,5 @@
 //! OKLCH in, display-ready sRGB out. Keep lightness and hue while fitting chroma.
-use eframe::egui::Color32;
+use egui::Color32;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Palette {

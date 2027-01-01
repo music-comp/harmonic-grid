@@ -1,5 +1,5 @@
 use crate::{canvas::SIZE, colour::*, studies::NAMES};
-use eframe::egui::*;
+use egui::*;
 use std::f32::consts::{FRAC_PI_2, TAU};
 
 pub struct PitchCircle {

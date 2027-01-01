@@ -6,9 +6,25 @@ A visual, modular environment for exploring musical systems through mathematical
 
 ## Native mock-up
 
-These interactive Rust studies use small, local examples. Each cable shows a fixed connection between a source and its display. Changes last for the session. There is no audio, MIDI, plug-in host or connection to `mt-rs` yet.
+The standalone app and CLAP plug-in share the same interactive Rust studies in `crates/ui`. Each cable shows a fixed connection between a source and its display. The examples run locally without MIDI, note generation or a connection to `mt-rs`.
+
+## Try it in Bitwig on macOS
+
+Run `make install-clap` to build, locally sign and test the preview, then install it in `~/Library/Audio/Plug-Ins/CLAP/Harmonic Grid.clap`. To build and test without installing, run `make check-clap`. Close existing preview instances before replacing the bundle.
+
+In a new Bitwig project, click **+** on an audio track, find **Harmonic Grid** under audio effects and toggle **Show Plug-in Window**. If the device is missing, open **Settings → Locations → Plug-in Locations**. Add `~/Library/Audio/Plug-Ins/CLAP` if only the system folder is listed, or rescan the user folder if it is already there.
+
+The plug-in passes stereo audio through unchanged. It has no automatable parameters and does not save the preview in the project.
+
+The embedded editor uses a fixed 1120 × 720 point window. Use the on-screen tabs and canvas zoom controls if the host intercepts keyboard shortcuts. Each device has independent controls that last until the instance is removed or reloaded. Try changing the first voice, closing the editor and reopening it, then adding a second instance to compare.
+
+## Standalone app
 
 On macOS with Rust and the Command Line Tools installed, run `make app` and open **target/Harmonic Grid.app**. The build is signed locally for development. Use `cargo run --locked -- --windowed` for a quick windowed build or `make check` for formatting, Clippy and tests.
+
+Press **F** to toggle full screen or **Esc** to return to a window. These controls are exclusive to the standalone app.
+
+## Shared controls
 
 Choose a study in the toolbar or press its number.
 
@@ -17,7 +33,7 @@ Choose a study in the toolbar or press its number.
 3. **Rhythm** distributes pulses across 4–20 steps. Rotate the pattern and compare the strip with the circle. The numbers underneath give the distances between successive hits, including the wrap back to the first. Above eight pulses the display switches to a count.
 4. **Palette** opens the original pitch-circle editor. Its colour settings carry over to the two pitch studies.
 
-Press **F** to toggle full screen or **Esc** to return to a window. Drag the paper to pan and scroll to zoom around the pointer. Click the percentage for actual size and the target icon or **Home** to centre the view.
+Drag the paper to pan and scroll to zoom around the pointer. Click the percentage for actual size and the target icon or **Home** to centre the view.
 
 Drag either dotted header to move its module in 16-point increments. Each 80-point square has five subdivisions on each axis. At 100% the three studies share a 288 × 288 source and a 240 × 288 display. Switching studies keeps the layout so you can compare them in place.
 
@@ -27,6 +43,12 @@ Drag either dotted header to move its module in 16-point increments. Each 80-poi
 
 - Click a pitch or its inner point to change the selection. **Reset** restores both the pitches and the palette.
 - Adjust hue to rotate twelve colours at 30° intervals. Adjust chroma and lightness to compare the colours against the dark surfaces. Click a swatch to copy its sRGB hex value.
+
+## Verification
+
+`make check` exercises the whole workspace, including pointer interactions and instance isolation. `make check-clap` loads the signed bundle, creates two instances, checks support for an embedded Cocoa editor and compares both channels at 48 kHz with 1, 63, 256 and 512 frames, using both separate and shared input/output buffers.
+
+In a graphical macOS session, `make check-editor` also attaches two editors to Cocoa windows, checks pointer hit testing with a temporary host subclass, then hides, destroys and reopens both editors. This covers a crash seen with baseview 0.1.4 in Bitwig. Check the actual controls in Bitwig after changing the window backend.
 
 ## Colour checks
 

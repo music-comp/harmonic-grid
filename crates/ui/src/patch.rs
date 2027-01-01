@@ -5,7 +5,7 @@ use crate::{
     studies::*,
     widget::{View, note_name, ring},
 };
-use eframe::egui::{epaint::CubicBezierShape, *};
+use egui::{epaint::CubicBezierShape, *};
 use std::f32::consts::{FRAC_PI_2, TAU};
 
 const SOURCE: Vec2 = vec2(288., 288.);

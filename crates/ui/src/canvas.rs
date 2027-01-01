@@ -1,5 +1,5 @@
 use crate::colour::*;
-use eframe::egui::*;
+use egui::*;
 
 pub const STEP: f32 = 16.;
 pub const DIVISIONS: i32 = 5;
