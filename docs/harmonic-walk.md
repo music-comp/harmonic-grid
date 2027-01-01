@@ -13,6 +13,8 @@ voicing controls and Rust examples.
 Use `cargo run --locked -- --renderer --windowed` to open the silent note
 renderer alongside the rhythm patch. The performance guide explains the
 preview gates, timed events and cleanup controls.
+The separate native Notes candidate is built with `make check-notes-clap`.
+See the performance guide for host routing and current limits.
 
 ## Prepare local checkouts
 

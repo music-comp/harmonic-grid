@@ -167,5 +167,43 @@ that still needs an off. Cleanup retries owned offs in bounded passes.
 Recovery requires successful cleanup and an explicit enable. Times use the
 first causal sample at or after the requested millisecond offset. Invalid
 settings and backward times are rejected. The preview records events locally
-and sends no MIDI or audio. Host note output and listening require a later
-integration.
+and sends no MIDI or audio. The separate Notes plug-in sends native host note
+events. Hearing them requires a routed instrument.
+
+## Native Notes candidate
+
+Build the separate generator with `make check-notes-clap`. The signed bundle
+is `target/Harmonic Grid Notes.clap`. The preview plug-in remains a separate
+stereo pass-through product. Notes has no audio ports, no note input and one
+native CLAP note output. Its current controls are the host's generic
+parameters and the eight-slot Performance remote page. There is no Notes
+editor in this early candidate.
+
+Place Harmonic Grid Notes before a compatible instrument. Set the host tempo
+to 60 BPM, leave the transport stopped, enable Arm and start playback.
+The generator starts at D3 F3 A3 C4. At subdivisions 8, 9 and 10 the
+delayed-bass trace follows the table above. Set Articulation source to 0 and
+restart playback for the legato variant. If there are no notes, check Arm,
+Bypass, transport playback, host tempo and beat position, and the instrument
+routing. Stop or disarm to release held notes.
+
+The six source controls range from 0 to 6. Zero restores the destination's
+default. Values 1–6 select the corresponding source in the rhythm patch.
+The defaults are Harmony 1, Articulation 2, Voice 1 source 3 and Voice 2–4
+source 0. A route edit takes effect at the next subdivision without restarting
+the streams. Bypass and disarm release held notes. A transport seek, loop,
+play restart or host reset starts a fresh seeded epoch at the new position.
+The clock requires a valid host beat position and tempo from 30–240 BPM.
+The supported rate is 8–384 kHz and the maximum block is 8192 samples.
+
+This early candidate prepares 64 fresh starts during activation. A 65th start
+releases notes and stops generating until reactivation. Playback within an
+epoch continues beyond the observation history limit. Reactivation prepares
+another 64 starts outside processing. The full settings, editor and
+background refill are still under development.
+
+Run `make check-notes-clap-rt` for the separate debug-assertion allocation-guard
+bundle and native ABI checks. This build does not replace the normal signed
+bundle. Output rejection retains acknowledged keys for bounded cleanup.
+Rearm after disabling the generator to recover. The generator produces
+events only. Hearing the result requires an instrument and a host route.

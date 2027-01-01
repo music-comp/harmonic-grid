@@ -1,5 +1,6 @@
 APP = target/Harmonic Grid.app
 CLAP = target/Harmonic Grid.clap
+NOTES_CLAP = target/Harmonic Grid Notes.clap
 CLAP_DIR ?= $(HOME)/Library/Audio/Plug-Ins/CLAP
 .PHONY: app run check clap check-clap check-editor install-clap
 
@@ -36,3 +37,24 @@ install-clap: check-clap
 	mkdir -p "$(CLAP_DIR)"
 	ditto "$(CLAP)" "$(CLAP_DIR)/Harmonic Grid.clap"
 	codesign --verify --strict "$(CLAP_DIR)/Harmonic Grid.clap"
+
+.PHONY: notes-clap check-notes-clap check-notes-clap-rt
+notes-clap:
+	cargo build --locked --release --target-dir target -p harmonic-grid-notes-clap
+	mkdir -p "$(NOTES_CLAP)/Contents/MacOS"
+	cp macos/CLAPNotes.plist "$(NOTES_CLAP)/Contents/Info.plist"
+	cp target/release/libharmonic_grid_notes_clap.dylib "$(NOTES_CLAP)/Contents/MacOS/harmonic-grid-notes-clap"
+	codesign --force --sign - "$(NOTES_CLAP)"
+	codesign --verify --strict "$(NOTES_CLAP)"
+
+check-notes-clap: notes-clap
+	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "$(NOTES_CLAP)"
+
+check-notes-clap-rt:
+	cargo build --locked --target-dir target/notes-rt -p harmonic-grid-notes-clap --features rt-check
+	mkdir -p "target/notes-rt/Harmonic Grid Notes.clap/Contents/MacOS"
+	cp macos/CLAPNotes.plist "target/notes-rt/Harmonic Grid Notes.clap/Contents/Info.plist"
+	cp target/notes-rt/debug/libharmonic_grid_notes_clap.dylib "target/notes-rt/Harmonic Grid Notes.clap/Contents/MacOS/harmonic-grid-notes-clap"
+	codesign --force --sign - "target/notes-rt/Harmonic Grid Notes.clap"
+	codesign --verify --strict "target/notes-rt/Harmonic Grid Notes.clap"
+	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "target/notes-rt/Harmonic Grid Notes.clap"

@@ -1,0 +1,20 @@
+[package]
+name = "harmonic-grid-notes-clap"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+rt-check = ["nice-plug/assert_process_allocs"]
+
+[dependencies]
+harmonic-grid-engine.workspace = true
+nice-plug = { package = "harmonic-grid-nice-plug", path = "../../vendor/notes-nice-plug", default-features = false }
+
+[dev-dependencies]
+clap-sys = "0.5"
+libloading = "0.8"

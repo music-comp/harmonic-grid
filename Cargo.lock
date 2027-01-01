@@ -1076,6 +1076,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "harmonic-grid-nice-plug"
+version = "0.4.2"
+dependencies = [
+ "anyhow",
+ "anymap3",
+ "atomic_float",
+ "atomic_refcell",
+ "backtrace",
+ "clap-sys",
+ "core-foundation 0.10.1",
+ "crossbeam",
+ "libc",
+ "nice-assert-no-alloc",
+ "nice-log",
+ "nice-plug-core",
+ "nice-plug-derive",
+ "objc2 0.6.5",
+ "parking_lot",
+ "raw-window-handle",
+ "serde_json",
+ "thiserror 2.0.30",
+ "tracing",
+ "try-lock",
+ "windows",
+]
+
+[[package]]
+name = "harmonic-grid-notes-clap"
+version = "0.1.0"
+dependencies = [
+ "clap-sys",
+ "harmonic-grid-engine",
+ "harmonic-grid-nice-plug",
+ "libloading",
+]
+
+[[package]]
 name = "harmonic-grid-ui"
 version = "0.1.0"
 dependencies = [
@@ -1455,6 +1492,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "nice-assert-no-alloc"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a565fc41dece610aa5f63d5e03c34fc9997a69006c9bcfcb575fdca5c2c5e56"
+dependencies = [
+ "backtrace",
+ "log",
+]
+
+[[package]]
 name = "nice-log"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1505,6 +1552,7 @@ dependencies = [
  "crossbeam-utils",
  "dpi",
  "midi-consts",
+ "nice-assert-no-alloc",
  "nice-plug-derive",
  "parking_lot",
  "raw-window-handle",

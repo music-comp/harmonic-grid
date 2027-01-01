@@ -1,5 +1,6 @@
 [workspace]
-members = ["crates/ui", "crates/clap", "crates/engine"]
+members = ["crates/ui", "crates/clap", "crates/engine", "crates/notes-clap"]
+exclude = ["vendor/notes-nice-plug"]
 resolver = "3"
 
 [workspace.dependencies]
