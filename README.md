@@ -2,17 +2,29 @@
 
 A visual, modular environment for exploring musical systems through mathematical analysis and algorithmic composition.
 
-![Pitch circle with four selected pitches and an adjustable OKLCH palette on graph paper](docs/pitch-circle.png)
+![Two independently rooted fifths feeding a pitch circle](docs/voice-recipe.png)
 
-## First canvas
+## Native mock-up
 
-This native Rust prototype explores snap spacing, contrast and colour in a single draggable module. The pitch circle is visual only. It starts with C, E, G and B selected. Edits last for the current session.
+These interactive Rust studies use small, local examples. Each cable shows a fixed connection between a source and its display. Changes last for the session. There is no audio, MIDI, plug-in host or connection to `mt-rs` yet.
 
 On macOS with Rust and the Command Line Tools installed, run `make app` and open **target/Harmonic Grid.app**. The build is signed locally for development. Use `cargo run --locked -- --windowed` for a quick windowed build or `make check` for formatting, Clippy and tests.
 
-- Press **F** to toggle full screen or **Esc** to return to a window.
-- Drag the paper to pan. Scroll to zoom around the pointer. Click the percentage for actual size and the target icon to centre the module.
-- Drag the dotted header to move the module in 16-point increments. Each 80-point square has five subdivisions on each axis.
+Choose a study in the toolbar or press its number.
+
+1. **Voice recipe** starts with two fifths. Change C4 to C#4 and watch G4 follow it while E4 and B4 stay put. Try the same edit with the thirds chain. The extra outlines mark independent voices.
+2. **Neighbours** starts on Dm7. Move one voice by a semitone, then compare the eight example moves with the single move available among seventh chords in C major. **Hold Dm7** restores the original.
+3. **Rhythm** distributes pulses across 4–20 steps. Rotate the pattern and compare the strip with the circle. The numbers underneath give the distances between successive hits, including the wrap back to the first. Above eight pulses the display switches to a count.
+4. **Palette** opens the original pitch-circle editor. Its colour settings carry over to the two pitch studies.
+
+Press **F** to toggle full screen or **Esc** to return to a window. Drag the paper to pan and scroll to zoom around the pointer. Click the percentage for actual size and the target icon or **Home** to centre the view.
+
+Drag either dotted header to move its module in 16-point increments. Each 80-point square has five subdivisions on each axis. At 100% the three studies share a 288 × 288 source and a 240 × 288 display. Switching studies keeps the layout so you can compare them in place.
+
+## Palette
+
+![Pitch circle with four selected pitches and an adjustable OKLCH palette on graph paper](docs/pitch-circle.png)
+
 - Click a pitch or its inner point to change the selection. **Reset** restores both the pitches and the palette.
 - Adjust hue to rotate twelve colours at 30° intervals. Adjust chroma and lightness to compare the colours against the dark surfaces. Click a swatch to copy its sRGB hex value.
 
@@ -22,4 +34,4 @@ The starting palette uses OKLCH lightness 79%, chroma 0.160 and a first hue of 1
 
 At the default surface colours the opaque module border measures 3.41:1 against the major grid line and 3.78:1 against the panel. Secondary text measures 7.16:1 on the header. These are calculated sRGB pairs. The tests also sample accent colours across the slider ranges. They do not establish accessibility for every rendered state or display.
 
-Capture the app's own canvas to a new file with `cargo run --locked -- --preview example.png --windowed`. Omit `--windowed` to capture at full-screen size.
+Capture the app's own canvas to a new file with `cargo run --locked -- --study recipe --preview example.png --windowed`. Choose `recipe`, `neighbours`, `rhythm` or `palette`. Omit `--windowed` to capture at full-screen size.

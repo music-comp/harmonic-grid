@@ -2,21 +2,40 @@ mod canvas;
 mod colour;
 #[cfg(test)]
 mod interactions;
+mod patch;
+mod studies;
 mod widget;
 
 use canvas::{Canvas, SIZE};
 use colour::*;
 use eframe::egui::*;
+use studies::Study;
 use widget::{PitchCircle, View};
 
 fn main() -> eframe::Result {
     let mut args = std::env::args_os().skip(1);
-    let preview = if args.next().as_deref() == Some(std::ffi::OsStr::new("--preview")) {
-        args.next()
-    } else {
-        None
-    };
-    let fullscreen = !std::env::args_os().any(|arg| arg == "--windowed");
+    let mut preview = None;
+    let mut fullscreen = true;
+    let mut study = Study::Recipe;
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--preview") => preview = args.next(),
+            Some("--windowed") => fullscreen = false,
+            Some("--study") => {
+                study = match args.next().as_deref().and_then(|s| s.to_str()) {
+                    Some("recipe") => Study::Recipe,
+                    Some("neighbours") => Study::Neighbours,
+                    Some("rhythm") => Study::Rhythm,
+                    Some("palette") => Study::Palette,
+                    _ => {
+                        eprintln!("Choose --study recipe, neighbours, rhythm or palette");
+                        std::process::exit(2);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
     let options = eframe::NativeOptions {
         multisampling: 4,
         viewport: ViewportBuilder::default()
@@ -31,6 +50,7 @@ fn main() -> eframe::Result {
             cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
             Ok(Box::new(Grid {
                 enter_fullscreen: fullscreen,
+                study,
                 preview,
                 ..Default::default()
             }))
@@ -42,6 +62,9 @@ fn main() -> eframe::Result {
 struct Grid {
     enter_fullscreen: bool,
     canvas: Canvas,
+    other_canvas: Canvas,
+    patch: patch::Patch,
+    study: Study,
     module: PitchCircle,
     preview: Option<std::ffi::OsString>,
 }
@@ -102,13 +125,50 @@ impl Grid {
                 self.module.palette.colour(i * 2),
             );
         }
-        p.text(
-            pos2(56., y),
-            Align2::LEFT_CENTER,
-            "Harmonic Grid",
-            FontId::proportional(19.),
-            INK,
-        );
+        if rect.width() >= 840. {
+            p.text(
+                pos2(56., y),
+                Align2::LEFT_CENTER,
+                "Harmonic Grid",
+                FontId::proportional(19.),
+                INK,
+            );
+        }
+        let start = (rect.center().x - 181.).min(rect.right() - 625.);
+        let switcher = Rect::from_min_size(pos2(start, y - 17.), vec2(362., 34.));
+        p.rect_filled(switcher, 8., PAPER);
+        let mut x = start + 3.;
+        for ((study, width), key) in Study::ALL.into_iter().zip([98., 104., 77., 71.]).zip([
+            Key::Num1,
+            Key::Num2,
+            Key::Num3,
+            Key::Num4,
+        ]) {
+            let tab = Rect::from_min_size(pos2(x, y - 14.), vec2(width, 28.));
+            x += width + 2.;
+            let hit = ui
+                .interact(tab, Id::new(study.title()), Sense::click())
+                .on_hover_cursor(CursorIcon::PointingHand);
+            if (hit.clicked() || ui.input(|i| i.modifiers.is_none() && i.key_pressed(key)))
+                && study != self.study
+            {
+                if study == Study::Palette || self.study == Study::Palette {
+                    std::mem::swap(&mut self.canvas, &mut self.other_canvas);
+                }
+                self.study = study;
+                ui.ctx().request_repaint();
+            }
+            if self.study == study || hit.hovered() || hit.has_focus() {
+                p.rect_filled(tab, 5., HEAD);
+            }
+            p.text(
+                tab.center(),
+                Align2::CENTER_CENTER,
+                study.title(),
+                FontId::proportional(13.),
+                if self.study == study { INK } else { SOFT },
+            );
+        }
         let button =
             |dx: f32, w: f32| Rect::from_center_size(pos2(rect.right() - dx, y), vec2(w, 32.));
         let minus = tool(ui, button(232., 32.), "−", "Zoom out");
@@ -119,7 +179,7 @@ impl Grid {
             "Actual size",
         );
         let plus = tool(ui, button(136., 32.), "+", "Zoom in");
-        let centre = tool(ui, button(88., 32.), "frame", "Centre module (Home)");
+        let centre = tool(ui, button(88., 32.), "frame", "Centre view (Home)");
         p.vline(
             rect.right() - 61.,
             y - 10. ..=y + 10.,
@@ -149,7 +209,11 @@ impl Grid {
             );
         }
         if centre || ui.input(|i| i.key_pressed(Key::Home)) {
-            self.canvas.centre();
+            if self.study == Study::Palette {
+                self.canvas.centre();
+            } else {
+                self.patch.centre(&mut self.canvas);
+            }
         }
     }
     fn sheet(&mut self, ui: &mut Ui) {
@@ -170,8 +234,13 @@ impl Grid {
                     .zoom_at(mouse - area.center(), self.canvas.zoom * scale);
             }
         }
-        let origin = self.canvas.paint(&p, area);
+        if self.study != Study::Palette {
+            self.patch
+                .draw(self.study, ui, &mut self.canvas, self.module.palette);
+            return;
+        }
         let z = self.canvas.zoom;
+        let origin = self.canvas.paint(&p, area, SIZE) + self.canvas.snapped() * z;
         ui.interact(
             Rect::from_min_size(origin, SIZE * z),
             Id::new("module"),
@@ -202,13 +271,15 @@ impl Grid {
             .show(ctx,|ui| {
                 let y=ui.max_rect().center().y;
                 let p=ui.painter();
-                let message=if ui.max_rect().width()>760. {
+                let message=if ui.max_rect().width()>760. && self.study == Study::Palette {
                     "Drag canvas to pan     /     Scroll to zoom     /     Drag module header to snap     /     Click pitches to toggle"
+                } else if ui.max_rect().width()>760. {
+                    "Drag canvas to pan     /     Scroll to zoom     /     Drag either header to snap     /     1–4 switch studies"
                 } else {
                     "Drag to pan    /    Scroll to zoom    /    Drag header to snap"
                 };
                 p.text(pos2(20.,y),Align2::LEFT_CENTER,message,FontId::proportional(13.),SOFT);
-                p.text(pos2(ui.max_rect().right()-20.,y),Align2::RIGHT_CENTER,"5 × 5",FontId::monospace(13.),SOFT);
+                p.text(pos2(ui.max_rect().right()-20.,y),Align2::RIGHT_CENTER,"Visual preview",FontId::proportional(13.),SOFT);
             });
         CentralPanel::default()
             .frame(Frame::NONE)

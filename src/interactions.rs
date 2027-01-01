@@ -36,6 +36,7 @@ impl Session {
 #[test]
 fn graph_paper_and_module_drag_independently() {
     let mut app = Session::default();
+    app.grid.study = Study::Palette;
     app.drag(pos2(300., 209.), pos2(330., 188.));
     assert_eq!(app.grid.canvas.block, vec2(32., -16.));
     assert_eq!(app.grid.canvas.pan, Vec2::ZERO);
@@ -48,6 +49,7 @@ fn graph_paper_and_module_drag_independently() {
 #[test]
 fn pitch_slider_copy_and_reset() {
     let mut app = Session::default();
+    app.grid.study = Study::Palette;
     app.click(pos2(400., 279.));
     assert!(!app.grid.module.active[0]);
     app.drag(pos2(601., 382.), pos2(720., 382.));
@@ -76,4 +78,76 @@ fn zoom_and_fullscreen_controls() {
             .iter()
             .any(|cmd| matches!(cmd, ViewportCommand::Fullscreen(true)))
     );
+}
+
+#[test]
+fn changing_recipe_and_switching_studies_retains_controls() {
+    let mut app = Session::default();
+    app.click(pos2(504., 485.));
+    assert!(app.grid.patch.sharp);
+    let classes = |app: &Session| {
+        let patch = &app.grid.patch;
+        patch.recipe.notes(patch.sharp).map(|note| note.class)
+    };
+    assert_eq!(classes(&app), [1, 4, 8, 11]);
+    app.click(pos2(313., 298.));
+    assert_eq!(classes(&app), [1, 5, 8, 0]);
+    app.click(pos2(486., 298.));
+    assert_eq!(classes(&app), [1, 5, 7, 11]);
+    app.click(pos2(702., 27.));
+    assert!(app.grid.study == Study::Palette);
+    app.click(pos2(430., 27.));
+    assert!(app.grid.study == Study::Recipe);
+    assert_eq!(classes(&app), [1, 5, 7, 11]);
+}
+
+#[test]
+fn neighbours_filter_rejects_out_of_catalogue_moves() {
+    let mut app = Session::default();
+    app.click(pos2(530., 27.));
+    assert!(app.grid.study == Study::Neighbours);
+    app.click(pos2(478., 339.));
+    assert_eq!(app.grid.patch.neighbours.movement, Some((0, 1)));
+    app.click(pos2(320., 297.));
+    app.click(pos2(478., 339.));
+    assert_eq!(app.grid.patch.neighbours.movement, None);
+    app.click(pos2(320., 443.));
+    assert_eq!(
+        app.grid.patch.neighbours.notes().map(|n| n.class),
+        [2, 5, 9, 11]
+    );
+    app.click(pos2(490., 485.));
+    assert_eq!(app.grid.patch.neighbours.movement, None);
+}
+
+#[test]
+fn rhythm_buttons_wrap_and_retain_pulses() {
+    let mut app = Session::default();
+    app.click(pos2(625., 27.));
+    assert!(app.grid.study == Study::Rhythm);
+    assert_eq!(app.grid.patch.rhythm.hits(), [0, 4, 7, 10, 13]);
+    app.click(pos2(439., 488.));
+    assert_eq!(app.grid.patch.rhythm.rotation, 15);
+    app.click(pos2(439., 456.));
+    assert_eq!(app.grid.patch.rhythm.rotation, 0);
+    assert_eq!(app.grid.patch.rhythm.steps, 15);
+    app.click(pos2(515., 424.));
+    assert_eq!(app.grid.patch.rhythm.pulses, 6);
+    assert_eq!(app.grid.canvas.pan, Vec2::ZERO);
+}
+
+#[test]
+fn grips_move_separately_and_centre_as_a_pair() {
+    let mut app = Session::default();
+    app.drag(pos2(275., 248.), pos2(245., 270.));
+    assert_eq!(app.grid.canvas.block, vec2(-32., 16.));
+    assert_eq!(app.grid.patch.output_offset, Vec2::ZERO);
+    app.drag(pos2(642., 248.), pos2(693., 212.));
+    assert_eq!(app.grid.patch.output_offset, vec2(48., -32.));
+    assert_eq!(app.grid.canvas.pan, Vec2::ZERO);
+    app.click(pos2(1032., 27.));
+    assert_eq!(app.grid.canvas.pan, vec2(-8., 8.));
+    app.click(pos2(984., 27.));
+    app.drag(pos2(230., 244.), pos2(249., 280.));
+    assert_eq!(app.grid.canvas.block, vec2(-16., 48.));
 }

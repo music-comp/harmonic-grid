@@ -36,9 +36,9 @@ impl Canvas {
     pub fn snapped(&self) -> Vec2 {
         (self.block / STEP).round() * STEP
     }
-    pub fn paint(&self, painter: &Painter, area: Rect) -> Pos2 {
+    pub fn paint(&self, painter: &Painter, area: Rect, size: Vec2) -> Pos2 {
         painter.rect_filled(area, 0., PAPER);
-        let origin = area.center() + self.pan - SIZE * self.zoom * 0.5;
+        let origin = area.center() + self.pan - size * self.zoom * 0.5;
         let spacing = STEP * self.zoom;
         for axis in 0..2 {
             let start = ((area.min[axis] - origin[axis]) / spacing).ceil() as i32;
@@ -52,7 +52,7 @@ impl Canvas {
                 painter.line_segment(line, Stroke::new(1_f32, if major { MAJOR } else { MINOR }));
             }
         }
-        origin + self.snapped() * self.zoom
+        origin
     }
 }
 

@@ -1,10 +1,6 @@
-use crate::{canvas::SIZE, colour::*};
+use crate::{canvas::SIZE, colour::*, studies::NAMES};
 use eframe::egui::*;
 use std::f32::consts::{FRAC_PI_2, TAU};
-
-const NAMES: [&str; 12] = [
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-];
 
 pub struct PitchCircle {
     pub palette: Palette,
@@ -27,13 +23,13 @@ pub struct View<'a> {
 }
 
 impl View<'_> {
-    fn at(&self, x: f32, y: f32) -> Pos2 {
+    pub(crate) fn at(&self, x: f32, y: f32) -> Pos2 {
         self.origin + vec2(x, y) * self.z
     }
-    fn rect(&self, x: f32, y: f32, w: f32, h: f32) -> Rect {
+    pub(crate) fn rect(&self, x: f32, y: f32, w: f32, h: f32) -> Rect {
         Rect::from_min_size(self.at(x, y), vec2(w, h) * self.z)
     }
-    fn label(&self, x: f32, y: f32, text: &str, size: f32, col: Color32) {
+    pub(crate) fn label(&self, x: f32, y: f32, text: &str, size: f32, col: Color32) {
         self.p.text(
             self.at(x, y),
             Align2::LEFT_CENTER,
@@ -45,7 +41,7 @@ impl View<'_> {
 }
 
 // Draw the accidental at the label's optical centre, independently of font coverage.
-fn note_name(p: &Painter, centre: Pos2, name: &str, z: f32) {
+pub(crate) fn note_name(p: &Painter, centre: Pos2, name: &str, z: f32) {
     let sharp = name.ends_with('#');
     p.text(
         centre - vec2(if sharp { 4.5 * z } else { 0. }, 0.),
@@ -71,13 +67,21 @@ fn note_name(p: &Painter, centre: Pos2, name: &str, z: f32) {
     }
 }
 
-fn ring(p: &Painter, centre: Pos2, z: f32, index: usize, colour: Color32) {
+pub(crate) fn ring(
+    p: &Painter,
+    centre: Pos2,
+    radii: [f32; 2],
+    index: usize,
+    count: usize,
+    colour: Color32,
+) {
     let mut mesh = Mesh::default();
-    let mid = index as f32 * TAU / 12. - FRAC_PI_2;
+    let arc = TAU / count as f32;
+    let mid = index as f32 * arc - FRAC_PI_2;
     for i in 0..=20 {
-        let a = mid + (i as f32 / 20. - 0.5) * (TAU / 12. - 0.026);
-        for radius in [98., 132.] {
-            mesh.colored_vertex(centre + Vec2::angled(a) * radius * z, colour);
+        let a = mid + (i as f32 / 20. - 0.5) * (arc - 0.026);
+        for radius in radii {
+            mesh.colored_vertex(centre + Vec2::angled(a) * radius, colour);
         }
         if i > 0 {
             let n = i * 2;
@@ -209,7 +213,7 @@ impl PitchCircle {
             if hit.clicked() || node.clicked() {
                 self.active[i] = !self.active[i];
             }
-            ring(p, centre, z, i, col);
+            ring(p, centre, [98. * z, 132. * z], i, 12, col);
             note_name(p, pos(i, 115.), name, z);
             if hit.hovered() || node.hovered() || hit.has_focus() {
                 p.circle_stroke(pos(i, 115.), 15. * z, Stroke::new(1.5 * z, PAPER));
