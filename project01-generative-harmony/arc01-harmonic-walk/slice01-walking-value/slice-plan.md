@@ -1,6 +1,6 @@
 # Slice 01 — First-class walking value
 
-Status: active. Source mt-rs `a1f49957`; worktree `/Users/oubiwann/lab/music-comp/mt-rs/.worktrees/harmonic-walk`, branch `feat/harmonic-walk`. CC owns source mutations/index until return. CDC owns planning/index except CC's explicit evidence/close updates. Outcome is an additive, independently useful Rust API, docs and runnable example at a local candidate commit.
+Status: closed, independently accepted at `4fdcd42d8403995258faa91d58588c58fd5420b2`; see cdc-verification.md and cdc-retrospective.md. Source baseline mt-rs `a1f49957`; worktree `/Users/oubiwann/lab/music-comp/mt-rs/.worktrees/harmonic-walk`, branch `feat/harmonic-walk`. CC relinquished source/index after return; this accepted input is read-only for slice02. CDC owns planning/index. Outcome is an additive, independently useful Rust API, docs and runnable example at a local candidate commit.
 
 The existing `HarmonicSpace` graph preserves catalogue indices and ascending neighbours but has no walking value. Add an owned `HarmonicWalk<S: HarmonicSpace>`: space cannot be swapped or mutably accessed, preserving the relation and original members for the whole walk. Keep start and every destination including holds; validate explicit moves before mutation. No MIDI/GUI/RNG dependency and no period claim.
 
@@ -13,4 +13,4 @@ Verification: public integration tests distinguish identity from equal pitch con
 ## Assignment history
 
 - Initial `cc-prompt.md`, 2026-12-31, no predecessor: superseded for completion by iteration01; implementation/precommit gates attested, package navigation gap found before commit.
-- `cc-prompt-iteration01.md`, 2026-12-31, predecessor `cc-prompt.md`: active. One crate-local symlink exposes the canonical root lesson at the packaged README-relative path; all original obligations retained. Current assignment: iteration01, owner CC.
+- `cc-prompt-iteration01.md`, 2026-12-31, predecessor `cc-prompt.md`: accepted. One crate-local symlink exposes the canonical root lesson at the packaged README-relative path; all original obligations retained. Current assignment: iteration01 completed, no active CC source mutation authority.

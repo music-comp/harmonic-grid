@@ -2,6 +2,8 @@
 
 Status: active. Authority: [project plan](../project-plan.md), through this arc only.
 
+Current input: slice01 independently accepted at mt-rs `4fdcd42d8403995258faa91d58588c58fd5420b2`; source and package/downstream use reproduced. Slice02 now owns only Harmonic Grid implementation, at `.worktrees/arc01/harmonic-grid` on `feat/arc01-harmonic-walk`. mt-rs candidate and Oxurack remain read-only.
+
 Deliver an inspectable mt-rs walking value and the first working generative visual patch in the shared Harmonic Grid UI. The patch uses the real seeded Oxurack Turing Machine without its rack feature. A clock or manual pulse steps it; a low-bit gate holds or allows a move selected by the DAC byte. Current chord, choices, last move/hold, recent trace and pitch circle remain consistent.
 
 ## Slices
@@ -24,3 +26,4 @@ See sibling ledger. CDC reviews each slice at its exact source commit and indepe
 ## Version History
 
 - v1.0, 2026-12-31: Arc opened with two usable increments and all performance work held for a later arc.
+- v1.1, 2026-12-31: Slice01 closed without API/scope changes. Package navigation required one tested crate-local symlink to the canonical lesson; preserved correction01 and independent extraction verify it. HG implementation worktree isolated for reproducible sibling inputs before slice02. No structural slice change required.

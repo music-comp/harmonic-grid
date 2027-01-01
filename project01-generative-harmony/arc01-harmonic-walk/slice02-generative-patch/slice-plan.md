@@ -1,0 +1,19 @@
+# Slice 02 — Generative visual patch
+
+Status: active after slice01 independent acceptance at mt-rs4fdcd42d8403995258faa91d58588c58fd5420b2. Source baseline Harmonic Grid `910a4de`; implementation worktree `/Users/oubiwann/lab/music-comp/harmonic-grid/.worktrees/arc01/harmonic-grid`, branch `feat/arc01-harmonic-walk`. Primary Harmonic Grid is restored to untouched main. Sibling aliases `../mt-rs` and `../oxurack` point to the isolated accepted mt-rs worktree and read-only Oxurack; tracked dependency manifests use ordinary portable sibling paths. No source/index mutations outside this worktree.
+
+Deliver the first usable silent generative patch in both standalone and CLAP shared UI, using accepted mt-rs HarmonicWalk and the real Oxurack Turing Machine. The five module panels are Clock, Turing Machine, Harmonic Space, Harmonic Walk and Pitch Circle. A gentle optional LFO is a control in the TM panel. Existing four studies remain accessible and functionally tested. The new Walk study is the default on fresh standalone and embedded instances, available as tab/shortcut 5 and `--study walk`.
+
+Binding model, lifecycle, UI and concrete oracles are in the prompt and parent arc plan. Complete provenance is bounded by a 4096-pulse session limit: stop before another engine tick and require restart; display the latest 8 trace rows with clear total count. Keep complete library indices/steps and model trace until restart. No silent history eviction. A visual clock emits at most one due pulse per GUI frame and drops excess lateness; start/stop/manual-step/edit actions clear scheduling debt. Clock never uses host transport or the audio callback. Closing/hiding the editor is a paused observation gap: next UI update reanchors after a gap rather than catching up.
+
+Artifacts: `artifacts/cc-evidence.md` for intake and exact gate evidence; one native framebuffer screenshot `artifacts/harmonic-walk.png` to let independent review assess actual point-of-use layout. Public tutorial belongs in `docs/harmonic-walk.md`; an updated README links it. Code and docs must distinguish a local candidate from release/published support. No app installation or Bitwig mutation.
+
+Verification: deterministic model sequence and replay, alternate relation/isolates, lock/LFO behavior, clock lifecycle/session cap, real pointer controls and instance isolation, all prior interaction tests, `make check`, `make check-clap`, `make check-editor`, `make app` and native `--study walk --preview` capture. CDC independently reproduces functional/integration gates and inspects the image, then a fresh CDC context checks composition. Default mt-rs feature dependency and no Oxurack rack/MIDI-I/O features are required.
+
+Author source inspection covered Grid toolbar/sheet/show, Study and old tests, Patch/View panel/pitch-circle helpers, Canvas, standalone preview path, CLAP process/editor, TuringMachine construction/tick/reset/q/physical-length APIs, original member pitch/recipe access and graph neighbour ordering. Rust API boundary and identity guidance support separating UI timing/control policy from the fixed invariant-owning walk. No required external information or extra investigation is needed.
+
+## Assignment history
+
+- Initial `cc-prompt.md`, 2026-12-31, no predecessor: active. Current assignment: generative shared visual patch, owner CC after plan commit and dispatch. CDC owns planning/index and independent review; no ownership of sibling source/index passes to CC.
+
+Author readiness: inspected actual source/dependencies and resolved all binding lifecycle, selection, session, timing and UI integration choices. Exact control/trace oracles and native gate routes are executable; single-home docs and portable dependency assembly are defined. Packet is coherent and leaves local layout/helper mechanics to CC. No unresolved material question or external action.
