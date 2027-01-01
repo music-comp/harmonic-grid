@@ -11,22 +11,18 @@ The workspace was tested with Rust 1.100.1 and the macOS Command Line Tools.
 Earlier toolchains have not been validated. The locked egui and eframe
 dependencies declare Rust 1.95 as their own minimum.
 
-Place the candidate checkouts in sibling directories named `harmonic-grid`,
-`mt-rs` and `oxurack`. For this local candidate, the accepted mt-rs source is
-`4fdcd42d8403995258faa91d58588c58fd5420b2` on `feat/harmonic-walk`.
-Oxurack is `f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7`. These are the
-locally validated inputs. The mt-rs candidate has not been published or
-pushed by this work. From the parent of your candidate `harmonic-grid`
-checkout, clone local repositories containing those commits. Replace the
-two source paths below with your available local repository paths.
+Cargo resolves two Rust libraries from sibling directories named `mt-rs`
+and `oxurack`. Start in an empty directory to keep any existing checkouts
+untouched. The two pinned revisions reproduce the tested Walk study.
 
 ```sh
-git clone /path/to/local/mt-rs mt-rs
+git clone https://github.com/music-comp/harmonic-grid.git
+git clone --branch release/0.10.x https://github.com/music-comp/mt-rs.git
 git -C mt-rs checkout --detach 4fdcd42d8403995258faa91d58588c58fd5420b2
-git clone /path/to/local/oxurack oxurack
+git clone https://github.com/oxur/oxurack.git
 git -C oxurack checkout --detach f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7
 cd harmonic-grid
-cargo check --locked
+cargo check --workspace --locked
 ```
 
 From `harmonic-grid` run
