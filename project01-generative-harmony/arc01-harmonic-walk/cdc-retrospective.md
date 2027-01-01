@@ -1,6 +1,6 @@
 # CDC retrospective — Arc 01
 
-CDC `/root/cdc`, assembled candidate HGd5c32cd7/mt-rs4fdcd42d/Oxurackf1681f49. Both child implementations are independently accepted; this analysis is complete while the separate fresh arc composition gate is pending. Reviewed both child retrospectives, preserved prompt/return histories, source boundaries and real consumer/native evidence. No comparative efficiency/model conclusion is claimed.
+CDC `/root/cdc`, accepted candidate HGd5c32cd7/mt-rs4fdcd42d/Oxurackf1681f49. Both child implementations and fresh arc composition are independently accepted. The analysis was assembled while the fresh gate was pending; follow-through now includes its accepted source/input/image/native and bounded locked-pattern observations. Reviewed both child retrospectives, preserved prompt/return histories, source boundaries and real consumer/native evidence. No comparative efficiency/model conclusion is claimed.
 
 The two-slice split produced useful delivery at each boundary: an independently usable Rust walk, then its shared visual consumer. Owning the fixed space preserved original occurrence/recipe identity and avoided self-reference in the editor. The accepted library needed no change during integration. This is evidence that the chosen interface fit this consumer, not a universal endorsement of owning every graph.
 

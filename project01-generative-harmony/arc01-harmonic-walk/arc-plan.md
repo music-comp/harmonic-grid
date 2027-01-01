@@ -1,8 +1,8 @@
 # Arc 01 — Harmonic walk
 
-Status: active. Authority: [project plan](../project-plan.md), through this arc only.
+Status: closed, independently accepted at HGd5c32cd7/mt-rs4fdcd42d with read-only Oxurackf1681f49. Authority: [project plan](../project-plan.md), through this arc only; execution has stopped at this endpoint.
 
-Both slices are independently accepted: mt-rs4fdcd42d and HGd5c32cd7. Fresh approved CDC composition gate is pending against this exact assembled candidate; see closing-report.md and cdc-retrospective.md. No source mutation or next-arc execution authority remains with CC.
+Both slices are independently accepted. Fresh approved context `/root/cdc_composition` accepted whole composition and reconciliation at these exact hashes; see cdc-verification.md, closing-report.md and cdc-retrospective.md. Was: the fresh gate was pending at the assembled planning snapshot02a0a52. No active source mutation or next-arc execution authority remains.
 
 Current input: slice01 independently accepted at mt-rs `4fdcd42d8403995258faa91d58588c58fd5420b2`; source and package/downstream use reproduced. Slice02 now owns only Harmonic Grid implementation, at `.worktrees/arc01/harmonic-grid` on `feat/arc01-harmonic-walk`. mt-rs candidate and Oxurack remain read-only.
 
@@ -30,3 +30,4 @@ See sibling ledger. CDC reviews each slice at its exact source commit and indepe
 - v1.0, 2026-12-31: Arc opened with two usable increments and all performance work held for a later arc.
 - v1.1, 2026-12-31: Slice01 closed without API/scope changes. Package navigation required one tested crate-local symlink to the canonical lesson; preserved correction01 and independent extraction verify it. HG implementation worktree isolated for reproducible sibling inputs before slice02. No structural slice change required.
 - v1.2, 2026-12-31: Slice02 accepted at d5c32cd7 after real engine/input/visual repairs and independent native/portable-clone reproduction. All11 child rows done, both retrospectives complete. Composition gate remains explicit; no capability/slice structure change or future performance authorization.
+- v1.3, 2026-12-31: Fresh CDC composition gate accepted A3/A4 after independent25-test/native/ordinary-clone/image reproduction and scoped locked-pattern observation. All four arc rows done; all child/arc findings and retrospectives reconciled. Closed Arc01 and bubbled the delivered visual capability to the project; Arc02 remains unopened.

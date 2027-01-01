@@ -1,6 +1,6 @@
 ---
 project: project01-generative-harmony
-status: active
+status: awaiting-authorization
 depends-on: [mt-rs harmonic spaces, Oxurack Turing Machine engine]
 blocks: []
 related: [Oxurack, mt-rs, Harmonic Grid studies]
@@ -14,10 +14,12 @@ Deliver inspectable generative harmony in Harmonic Grid, with reusable music the
 
 | Arc | Capability and delivery home | Inputs | Status |
 |---|---|---|---|
-| 01 — Harmonic walk | First-class walk in mt-rs plus a working shared standalone/CLAP visual patch in Harmonic Grid | mt-rs `a1f49957`, Oxurack `f1681f49`, Harmonic Grid `910a4de` | authorized, active |
+| 01 — Harmonic walk | First-class walk in mt-rs plus a working shared standalone/CLAP visual patch in Harmonic Grid | mt-rs `a1f49957`, Oxurack `f1681f49`, Harmonic Grid `910a4de` | closed; accepted mt-rs4fdcd42d and HGd5c32cd7 |
 | 02 — Performance | MIDI output and explicit voice-leading ownership | accepted Arc 01; separate Operator design/authorization | future, unopened |
 
 Project DoD includes the eventual performance boundary, so closing Arc 01 does not close the project. Arc 01 excludes MIDI output, audio generation, host transport, patch serialization, generalized graph editing, OTH comparison, installation, and changes to Oxurack or Bitwig. Old studies and stereo CLAP pass-through must remain usable.
+
+Current endpoint: Arc01 is closed after independent slice acceptance and fresh composition review by `/root/cdc_composition`; see arc01-harmonic-walk/cdc-verification.md and closing-report.md. No active implementation assignment remains. Arc02 is unopened and requires separate Operator design/authorization; project performance and final Operator DoD gates remain open/deferred as recorded in the project ledger.
 
 ## Authority and current preflight
 
@@ -33,3 +35,4 @@ Evidence: per-scale ledgers, preserved CC prompts, closing reports, independent 
 
 - v1.0, 2026-12-31: Initial roadmap and Arc 01 authority recorded from Duncan's approval. Layout follows the explicitly requested planning branch/worktree and canonical defaults.
 - v1.1, 2026-12-31: Slice01 integration preparation isolated HG in a portable sibling-checkout layout while preserving both primary checkouts. Slice01 accepted at mt-rs4fdcd42d; this local source candidate is the slice02 input.
+- v1.2, 2026-12-31: Arc01 closed at mt-rs4fdcd42d/HGd5c32cd7 after all11 child rows and fresh composition gates were accepted. Both child and arc retrospectives complete; no structural roadmap change or silent drop. Project now awaits separate performance design/authorization; no next arc opened.
