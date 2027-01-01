@@ -1,6 +1,6 @@
 # Arc02 — Ready for live acceptance
 
-Implementation/non-live documentation and A1–A4 remain accepted. **Live update2027-01-01:** trial01 demonstrates actual organ/piano route C4/M1 and same-piano reattack/legato A/B M2. **M3–M5, A5 and project P2/P3 remain open.** Duncan's positive feedback preceded A/B; no final acceptance or independent live pitch/timestamp measurement inferred. Root paused interventions while Duncan uses the session. See slice05 live receipt; no source change or whole-arc closure.
+Implementation/non-live documentation/A1–A4/C4/M1/M2 remain accepted. **Post-comparison2027-01-01:** Duncan said “I heard the difference and accept both for Arc 02”; M5 is satisfied at installed d98af78c, independently reconfirmed. **M3/M4 evidence and final slice/arc/project disposition remain pending.** Listening acceptance does not infer live pitch/timestamps or project-wide DoD. See slice05 artifacts/operator-acceptance-2027-01-01.md. No source/UI/push/merge/later-arc action in this CDC assignment.
 
 ## Exact working locations and revisions
 

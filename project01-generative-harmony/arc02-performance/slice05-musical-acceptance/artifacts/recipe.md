@@ -91,8 +91,9 @@ separately.
   any stuck notes, including a bounded repeated-start check and any
   Preparing state. Unprepared configurations can start later without
   catch-up. Unlimited immediate offline restarts are not guaranteed.
-- [ ] Record Duncan's explicit musical verdict and any discrepancy.
-  Preserve actual observations and settings before proposing remediation.
+- [x] Post-comparison2027-01-01: “I heard the difference and accept both for Arc 02”.
+  See operator-acceptance-2027-01-01.md. M5 satisfied; remaining M3/M4 evidence
+  still required before final closure. Earlier pre-A/B feedback retained separately.
 
 No live result or Operator verdict is filled in here. Audio and the
 Bitwig project remain outside the repositories.

@@ -1,6 +1,6 @@
 # Slice05 acceptance ledger
 
-Current live status2027-01-01: M1 actual Bitwig organ/piano route and M2 same-piano articulated/legato A/B observed. Native/workspace70/GUI/ordinary and non-live docs remain accepted at code3a558cdf/docsc10cedd5. Modified organ Relation/LFO are separate from piano A/B; no live pitch/event timestamps inferred. Duncan's “Sounds good! Go ahead with the comparison” predates the A/B. M3–M5/A5 and final Operator verdict remain open. No source/CC/UI action by CDC.
+Current2027-01-01: M1/M2 live route/comparison accepted; **M5 now accepted** on Duncan's post-comparison “I heard the difference and accept both for Arc 02”. Installed d98af78c/signature/sourcec10/sibling tips independently reconfirmed, native70/non-live evidence unchanged. M3/M4 remain open pending root's remaining live evidence; final slice/arc/project closure held. See artifacts/operator-acceptance-2027-01-01.md. No source/CC/UI/install/push action by CDC.
 
 | ID | Required behavior | Status | Evidence |
 |---|---|---|---|
@@ -8,9 +8,9 @@ Current live status2027-01-01: M1 actual Bitwig organ/piano route and M2 same-pi
 | M2 | Both exact delayed-bass articulated/legato variants are usable and audibly compared | done | Actual same-piano A/B from bar1, visible fresh1/2/3/V2=0; only Articulation2→0 changed, heard reattack versus separated single movements, consistent with native fixture. No independent live pitch/timestamp or controlled organ A/B claim |
 | M3 | Independent rhythms are usable through host controls; closed-editor playback and current reopening inspection work | open | Device controls and uninterrupted legato during window-button off/on observed; no floating contents available, actual snapshot freshness and independent-rhythm/fanout/recovery still pending |
 | M4 | Stop/restart/bypass and practical preparation limits are reproduced without stuck notes | open | Organ/piano stops/decays/quiet meters and replay observed; capture-relative onset/tail values recorded separately. Bypass/seek/loop/bounded-repeat/live preparation checks remain |
-| M5 | Reproducible generic product recipe, exact candidate evidence and explicit musical/Operator disposition | open | Docs/recipe c10/native3a accepted; Duncan said “Sounds good! Go ahead with the comparison” before A/B. Post-comparison/final verdict pending, no whole-arc acceptance inferred |
+| M5 | Reproducible generic product recipe, exact candidate evidence and explicit musical/Operator disposition | done | Dated post-comparison receipt2027-01-01: “I heard the difference and accept both for Arc 02”. Accepted recipe/candidate d98af78c unchanged, strict signature/hash read back; artifacts/operator-acceptance-2027-01-01.md. M3/M4 still gate final closure |
 
-Non-live scope accepted; initial live and piano A/B receipts recorded, remaining M3–M5/A5 observations open. Root paused further interventions while Duncan controls the session. Final state stopped1.1.1/piano Solo/Arm On/Articulation2. No active CC assignment, source change, whole-arc/project close or later work inferred.
+Non-live scope/live route/A/B/musical verdict accepted. Await root's M3/M4 evidence; original CDC holds planning acceptance exclusively. Prior session state remains historical, not a new UI observation. No active CC assignment, source change, final arc/project close or later action inferred.
 
 CDC Sol6.1-high owns independent disposition; CC Luna6-high proposed-done alone does not close these rows. Root owns actual host/listening/installation. Local commits only; no audio assets in either repository. No scope dropped or waived while host access is pending.
 

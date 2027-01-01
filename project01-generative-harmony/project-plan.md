@@ -8,7 +8,7 @@ related: [Oxurack, mt-rs, Harmonic Grid studies]
 
 # Generative harmony
 
-**Current2027-01-01:** Code3a558cdf/docsc10cedd5/native70/A1–A4 remain accepted. Actual Bitwig organ/piano C4/M1 and same-piano reattack/legato A/B M2 observed with installed d98af78c. Remaining M3–M5/A5/project verdict open; positive user feedback predates A/B, no live pitch/timestamp inference. Root paused interventions while Duncan uses controls. See arc02 live trial01 receipt. Project active; no source change, later arc, push or merge.
+**Current2027-01-01:** Code3a/docsc10/native70/A1–A4/C4/M1/M2 accepted; explicit post-comparison acceptance of both Arc02 variants now satisfies M5 at reconfirmed installed d98af78c. M3/M4 live evidence remains pending before final slice/arc/project disposition. See Arc02 slice05 operator-acceptance-2027-01-01.md. Root owns requested subsequent merge/push/later planning; this CDC assignment remains Arc02 planning acceptance only, with no such action performed.
 
 Deliver inspectable generative harmony in Harmonic Grid, with reusable music theory values in mt-rs. The first usable result is a silent visual patch: clock → seeded Turing Machine → harmonic walk → pitch circle. The walk retains catalogue identity, relation and ordered history; pitch content is a view of the current original member.
 
@@ -17,7 +17,7 @@ Deliver inspectable generative harmony in Harmonic Grid, with reusable music the
 | Arc | Capability and delivery home | Inputs | Status |
 |---|---|---|---|
 | 01 — Harmonic walk | First-class walk in mt-rs plus a working shared standalone/CLAP visual patch in Harmonic Grid | mt-rs `a1f49957`, Oxurack `f1681f49`, Harmonic Grid `910a4de` | closed; accepted mt-rs4fdcd42d and HGd5c32cd7 |
-| [02 — Performance](arc02-performance/arc-plan.md) | Play the walk through Zebra with independently patchable harmonic, articulation and voice rhythms | Accepted Arc 01, Bitwig and Zebra | Native/non-live accepted; actual route C4/M1 and piano A/B M2 observed; M3–M5/A5/final verdict open |
+| [02 — Performance](arc02-performance/arc-plan.md) | Play the walk through Zebra with independently patchable harmonic, articulation and voice rhythms | Accepted Arc 01, Bitwig and Zebra | Native/non-live/live route/A/B and M5 musical verdict accepted; M3/M4 evidence pending before final closure |
 
 Project DoD includes the eventual performance boundary, so closing Arc 01 does not close the project. Arc 01 excludes MIDI output, audio generation, host transport, patch serialization, generalized graph editing, OTH comparison, installation, and changes to Oxurack or Bitwig. Old studies and stereo CLAP pass-through must remain usable.
 
