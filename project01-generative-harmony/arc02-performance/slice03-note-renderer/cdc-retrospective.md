@@ -1,0 +1,7 @@
+# CDC retrospective — Slice03
+
+Accepted aa75943f after independent 57-test/four-native-gate/three-example/framebuffer checks. Acknowledged aggregate ownership and bounded pending slots made partial output failure and stale scheduling verifiable before host integration. The exact articulated/legato event fixture now distinguishes harmony, adopted current pitch and accepted gate rather than treating them as one state.
+
+Independent consumer probing mattered: existing shared-key and strum positives separately passed but their composition interrupted a common key during ownership transfer. The preserved crossed-lane counterexample and explicit new-key/retrigger contrasts corrected that interaction without weakening strum or sink acknowledgement. Carry this lesson into native tests: combine transport/control/sink/resource cases, not only isolated nominal examples. Native popup overlap was corrected before return; own framebuffer confirmed usable placement.
+
+No broader policy/framework change is needed. Preserve local recording acknowledgement versus actual host send and acoustic hearing distinctions. Next slice must transfer prepared states without RT destruction, preserve source/voice independence and verify real CLAP frame offsets before root's early Zebra trial. Root has explicitly directed prepared-state work entirely inside HG; Oxurack stays unchanged, with fast/offline limits tested and documented. Continue full Arc02; this is not listening closure.
