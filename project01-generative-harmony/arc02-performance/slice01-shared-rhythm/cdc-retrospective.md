@@ -1,0 +1,7 @@
+# CDC retrospective — Slice01
+
+Accepted source eab5f8fd after independent34-test/four-native-gate/example/framebuffer reproduction. The explicit GUI-independent engine, six-source mask and fixed observation ring made the interface boundary testable before notes existed. The real allocation guard/reference stream and fractional137BPM partitions distinguished bounded/causal behavior from a nominal compilation pass. The normal --rhythms entry gave a reproducible actual-native capture after CUA stalled; interrupting and resuming the original CC context recovered progress without substitution.
+
+Improvement: compare removed tests with destination-owner coverage before the first green candidate. The extraction initially dropped several old positive oracles even though aggregate gates were green; bounded clarification02 restored them. Preserve a lost→retained/superseded test mapping for the next extractions. Also keep native capture CLI-driven and report a stalled tool immediately instead of leaving coordination waiting. One small UI shorthand ambiguity is owned by slice02's existing monitor/routing edit, not forgotten or used to waive actual behavior.
+
+No new project-wide policy or framework modification is justified. Whole Arc02 authority continues through voicing, renderer, distinct CLAP route and actual Zebra musical acceptance. This silent increment does not close listening or host composition.

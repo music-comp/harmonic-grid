@@ -1,6 +1,6 @@
 # Arc 02 — Composition criteria
 
-Approved Arc02 composition contract. Implementation and actual host/listening evidence have not yet run. CDC independently accepts child slices; fresh approved Sol-high context checks whole composition. Root coordinates installation/Bitwig/Zebra observations and Duncan's musical disposition; automated note/host checks cannot close actual listening A5.
+Approved Arc02 composition contract. Slice01 accepted at HGeab5f8fd: independent six-source routing/timebase, bounded observation engine,34 tests and all four native gates. No host/listening evidence yet. A1–A5 remain open for assembled composition; this child acceptance does not preempt later renderer/host/real listening proof. CDC independently accepts child slices; fresh approved Sol-high context checks whole composition. Root coordinates installation/Bitwig/Zebra observations and Duncan's musical disposition; automated note/host checks cannot close actual listening A5.
 
 | ID | Required behaviour | Evidence to collect | Status |
 |---|---|---|---|
