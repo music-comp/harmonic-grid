@@ -81,6 +81,10 @@ impl Default for WalkPatch {
 
 impl WalkPatch {
     pub fn restart(&mut self) {
+        self.reset_with_seed(self.seed);
+    }
+
+    fn reset_with_seed(&mut self, seed: u64) {
         let space = CommonPracticeSpace::sevenths(
             "C".parse().expect("C is a pitch"),
             Mode::Ionian,
@@ -95,8 +99,8 @@ impl WalkPatch {
                 return;
             }
         }
-        self.tm = TuringMachine::with_seed(self.seed);
-        self.active_seed = self.seed;
+        self.tm = TuringMachine::with_seed(seed);
+        self.active_seed = seed;
         self.trace.clear();
         self.error = None;
         self.stop();
@@ -107,7 +111,7 @@ impl WalkPatch {
         if self.start != start || self.relation != relation {
             self.start = start;
             self.relation = relation;
-            self.restart();
+            self.reset_with_seed(self.active_seed);
         }
     }
 
@@ -307,6 +311,30 @@ mod tests {
             a.trace.iter().filter(|t| t.reason == Reason::Move).count(),
             6
         );
+    }
+
+    #[test]
+    fn selection_preserves_active_seed_until_explicit_restart() {
+        let mut m = WalkPatch::default();
+        m.start(0.);
+        m.step(0.);
+        m.seed = 99;
+        m.select(2, DiatonicRelation::Semitone);
+        assert_eq!((m.seed, m.active_seed), (99, 42));
+        assert!(!m.running && m.trace.is_empty());
+        assert_eq!(m.walk.indices(), [2]);
+        assert_eq!(m.walk.space().relation(), DiatonicRelation::Semitone);
+        let mut original = TuringMachine::with_seed(42);
+        m.step(0.);
+        assert_eq!(m.trace[0].outputs, original.tick());
+
+        m.restart();
+        assert_eq!((m.seed, m.active_seed), (99, 99));
+        assert!(m.trace.is_empty() && !m.running);
+        assert_eq!(m.walk.indices(), [2]);
+        let mut pending = TuringMachine::with_seed(99);
+        m.step(0.);
+        assert_eq!(m.trace[0].outputs, pending.tick());
     }
 
     #[test]

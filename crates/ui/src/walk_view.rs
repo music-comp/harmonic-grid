@@ -54,12 +54,44 @@ impl WalkLayout {
         let positions = std::array::from_fn::<_, 5, _>(|i| origin + (POS[i] + self.offsets[i]) * z);
         let views = positions.map(|origin| View { p: &p, origin, z });
         for (from, to) in [(0, 1), (1, 3), (2, 3), (3, 4)] {
+            if (from, to) == (2, 3) && self.offsets.iter().all(|offset| *offset == Vec2::ZERO) {
+                let at = |x, y| origin + vec2(x, y) * z;
+                for points in [
+                    [
+                        at(800., 184.),
+                        at(800., 212.),
+                        at(620., 184.),
+                        at(620., 212.),
+                    ],
+                    [
+                        at(620., 212.),
+                        at(620., 320.),
+                        at(560., 300.),
+                        at(560., 320.),
+                    ],
+                ] {
+                    p.add(epaint::CubicBezierShape::from_points_stroke(
+                        points,
+                        false,
+                        Color32::TRANSPARENT,
+                        Stroke::new(3. * z, MINT),
+                    ));
+                }
+                continue;
+            }
             let source = Rect::from_min_size(views[from].origin, SIZES[from] * z);
             let target = Rect::from_min_size(views[to].origin, SIZES[to] * z);
             let (a, b, direction) = if target.top() >= source.bottom() {
                 (
                     pos2(source.center().x, source.bottom()),
-                    pos2(target.center().x, target.top()),
+                    pos2(
+                        if (from, to) == (2, 3) {
+                            target.left() + 560. * z
+                        } else {
+                            target.center().x
+                        },
+                        target.top(),
+                    ),
                     Vec2::DOWN,
                 )
             } else if target.bottom() <= source.top() {
