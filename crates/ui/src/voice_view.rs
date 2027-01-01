@@ -17,7 +17,7 @@ fn pitch(key: u8) -> String {
     )
 }
 
-pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch) {
+pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_open: &mut bool) {
     let r = |x, y, w, h| Rect::from_min_size(origin + vec2(x, y), vec2(w, h));
     let p = ui.painter().clone();
     let label = |x, y, s: &str, colour| {
@@ -63,7 +63,15 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch) {
             patch.configure_voices(mode, state.register);
         }
     }
-    label(330., 42., "Contrary motion / constraints · future", SOFT);
+    if ui
+        .put(
+            r(440., 29., 172., 25.),
+            Button::new("Renderer controls").selected(*renderer_open),
+        )
+        .clicked()
+    {
+        *renderer_open = !*renderer_open;
+    }
     label(8., 72., "Window", SOFT);
     for i in 0..7 {
         let low = 12 + i * 12;
@@ -82,7 +90,7 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch) {
     let state = patch.voices.snapshot();
     for i in 0..4 {
         let x = 8. + i as f32 * 152.;
-        p.rect_filled(r(x, 91., 145., 43.), 4., PANEL);
+        p.rect_filled(r(x, 91., 145., 61.), 4., PANEL);
         label(
             x + 6.,
             103.,
@@ -94,6 +102,13 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch) {
             ),
             INK,
         );
+        let render = patch.renderer.snapshot();
+        let gate = render.owned[i].map_or_else(
+            || "Gate off".to_owned(),
+            |o| format!("Gate {}", pitch(o.note.key)),
+        );
+        let pending = render.pending[i].map_or(String::new(), |p| format!(" · @{}", p.sample));
+        label(x + 6., 143., &format!("{gate}{pending}"), SOFT);
         label(
             x + 6.,
             123.,
@@ -111,11 +126,11 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch) {
     }
     label(
         8.,
-        146.,
+        165.,
         if state.intent[1] {
-            "Articulation pulse · intent only · silent preview"
+            "Articulation pulse · rendered preview · silent"
         } else {
-            "Pitch Circle shows target classes · gates await note renderer"
+            "Silent gates · circle shows target · contrary motion / constraints future"
         },
         SOFT,
     );

@@ -33,6 +33,9 @@ Open the independent source and destination sockets with
 The [performance guide](docs/performance.md) explains routing, registered
 voice targets and the silent Rust examples. The Rhythm patch includes the
 voice monitor and its mode and register controls.
+Open `cargo run --locked -- --renderer --windowed` to inspect the silent
+note renderer, its working gate controls and the bounded event log. The
+performance guide includes the delayed-bass and legato comparison.
 Press **F** to toggle full screen or **Esc** to return to a window. These controls are exclusive to the standalone app.
 
 ## Shared controls

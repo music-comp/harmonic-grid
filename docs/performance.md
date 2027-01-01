@@ -10,8 +10,8 @@ The Rhythm patch window exposes six sources, six destinations and the
 registered voice monitor below them. Close it with its title-bar close button
 and reopen it from **Rhythm patch** in Walk. On a small window, scroll within
 the patch to reach the monitor. This study is silent. It sends no MIDI and
-generates no audio. The monitor shows intentions and pitches, with gates
-reserved for the future note renderer.
+generates no audio. The monitor distinguishes adopted pitches, targets,
+scheduled attacks and accepted preview gates.
 
 ## Follow the clock
 
@@ -51,7 +51,7 @@ registered monitor shows each stable voice's current pitch > latest target.
 A **Waiting** lane has a different current pitch from its target. Voice
 numbers remain attached to lanes even when delayed notes coincide or cross.
 A pulse adopts only the latest target for its own lane. Articulation exposes
-an intent and leaves pitches unchanged. Harmony is resolved first, then due
+an attack on the adopted pitches and leaves pitches unchanged. Harmony is resolved first, then due
 voices adopt their targets, then articulation intent is reported.
 
 Choose **Root position**, **Close**, or **Open** and an octave window from
@@ -82,6 +82,7 @@ identical. A later voice pulse skips any obsolete intermediate target.
 ```sh
 cargo run --locked -p harmonic-grid-engine --example rhythm_walk
 cargo run --locked -p harmonic-grid-engine --example voiced_walk
+cargo run --locked -p harmonic-grid-engine --example rendered_walk
 ```
 
 The second example prints the fixture and observations at harmonic pulses 56
@@ -107,5 +108,64 @@ heap table stores the selected transition to each of seven members. Runtime
 adoption and snapshots use fixed-size state and perform no allocation,
 candidate search or note construction. Preparation and configuration changes
 may allocate. The observation ring retains 256 decisions while the clock
-continues. Host transport, note ownership, MIDI and audible output remain
-future work.
+continues. The silent renderer owns preview note gates. Host transport, MIDI
+output and audible playback remain future work.
+
+## Inspect rendered notes
+
+Open the actual silent renderer controls and rhythm patch together.
+
+```sh
+cargo run --locked -- --renderer --windowed
+```
+
+The renderer starts with the current chord's preview gates. In the Rhythm
+patch connect source 1 to Harmony, source 2 to Articulation and source 3 to
+Voice 1. Leave the other voices unpatched. Set Clock tempo to 60, then
+**Restart** and **Start** with seed 42, length 16, q 0.5, LFO off and 1 class.
+The lane cards show current and target pitches, waiting state and accepted
+gates or pending attacks. The renderer window shows the newest accepted
+events first, in absolute samples at 48 kHz. Its bounded log reports how many
+older events were overwritten. **Stop** releases preview gates. **Start**
+resumes. **Panic** disables attacks and releases gates. Use **Start** to resume
+after panic. **Recover** clears an output fault after successful cleanup.
+**Restart** starts a new sample epoch.
+
+At 60 BPM the two routes produce these events in order, using channel 1 and
+velocity 96 for note ons. Offs have velocity 0.
+
+| Subdivision | Sample | Delayed bass with articulation |
+|---|---:|---|
+| 0 | 0 | On 50, 53, 57, 60 |
+| 4 | 48000 | No events, bass remains 50 with target 52 |
+| 8 | 96000 | Off 53, On 55 |
+| 9 | 108000 | Off 50, 55, 57, 60, then On 50, 55, 57, 60 |
+| 10 | 120000 | Off 50, On 52 |
+
+At subdivision 8 the adopted pitches form D7sus4 while the target is Am7.
+Articulation at 9 reattacks the adopted pitches without moving the waiting
+bass. Voice 1 adopts 52 at 10. Disconnect Articulation and restart to compare
+legato. The harmony and pitches are identical, with the events at 9 absent.
+The `rendered_walk` example prints both complete traces and the owned keys at
+each subdivision. If the trace differs, restore the default patch and check
+the seed, register, mode, tempo and three routes before restarting.
+
+Channel is displayed as 1–16 and velocity as 1–127. Sustain holds a gate
+until a change, reattack or cleanup. Clear Sustain to use a duration of
+1–10000 ms. Retrigger voice reattacks an unchanged pitch on a voice pulse.
+Detached ms inserts a gap before reattacks and Strum ms spaces new attacks in
+stable voice order. Both range from 0 to 250 ms. Scalar changes apply to future
+attacks and retain existing deadlines. Changing channel releases old-channel
+gates before starting new ones. A shared key has one aggregate gate. Ordinary
+owner transfers sustain it, while an explicit retrigger of one owner
+reattacks the shared key. A finite duration starts at the accepted onset,
+including any strum or gap delay.
+
+The Rust renderer accepts a synchronous fallible event sink. If a sink rejects
+an event, the renderer stops new attacks and retains every acknowledged gate
+that still needs an off. Cleanup retries owned offs in bounded passes.
+Recovery requires successful cleanup and an explicit enable. Times use the
+first causal sample at or after the requested millisecond offset. Invalid
+settings and backward times are rejected. The preview records events locally
+and sends no MIDI or audio. Host note output and listening require a later
+integration.

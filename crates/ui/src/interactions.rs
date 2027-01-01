@@ -480,3 +480,43 @@ fn voice_monitor_controls_restart_with_active_seed_and_show_real_lanes() {
     app.grid.walk.restart();
     assert_eq!(app.grid.walk.active_seed, 99);
 }
+
+#[test]
+fn renderer_controls_drive_real_preview_ownership_and_panic() {
+    use harmonic_grid_engine::{Duration, RenderStatus};
+    let mut app = Session::default();
+    app.grid.open_renderer();
+    app.frame(vec![]);
+    let origin = app.grid.renderer_view.area.unwrap().min;
+    let state = app.grid.walk.renderer.snapshot();
+    assert_eq!(state.status, RenderStatus::Running);
+    assert!(state.owned.iter().all(Option::is_some));
+    assert_eq!(app.grid.walk.events.total(), 4);
+    app.click(origin + vec2(55., 152.)); // opt in to unchanged retrigger
+    assert!(app.grid.walk.renderer.config().retrigger);
+    app.click(origin + vec2(55., 115.)); // finite duration
+    assert_eq!(
+        app.grid.walk.renderer.config().duration,
+        Duration::Millis(250)
+    );
+    app.click(origin + vec2(245., 42.)); // panic
+    assert_eq!(
+        app.grid.walk.renderer.snapshot().status,
+        RenderStatus::Stopped
+    );
+    assert!(
+        app.grid
+            .walk
+            .renderer
+            .snapshot()
+            .owned
+            .iter()
+            .all(Option::is_none)
+    );
+    app.click(origin + vec2(55., 42.)); // start
+    assert!(app.grid.walk.running);
+    assert_eq!(
+        app.grid.walk.renderer.snapshot().status,
+        RenderStatus::Running
+    );
+}

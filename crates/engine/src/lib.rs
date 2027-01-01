@@ -1,6 +1,11 @@
 //! Prepared, GUI-independent harmonic performance at sixteenth-note resolution.
 //! Construction and configuration may allocate. Ticks and snapshots do not.
 mod clock;
+mod renderer;
+pub use renderer::{
+    Duration, EventLog, NoteEvent, NoteKey, NoteKind, NoteRenderer, OwnedLane, PendingAttack,
+    PreviewClock, RenderConfig, RenderError, RenderSnapshot, RenderStatus,
+};
 mod voicing;
 pub use clock::{BlockTime, ClockError, ClockTick, VisualClock, schedule_block};
 use music_comp_mt::{

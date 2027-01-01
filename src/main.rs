@@ -13,11 +13,13 @@ fn main() -> eframe::Result {
     let mut fullscreen = true;
     let mut study = Study::Walk;
     let mut rhythms = false;
+    let mut renderer = false;
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--preview") => preview = args.next(),
             Some("--windowed") => fullscreen = false,
             Some("--rhythms") => rhythms = true,
+            Some("--renderer") => renderer = true,
             Some("--study") => {
                 study = match args.next().as_deref().and_then(|s| s.to_str()) {
                     Some("recipe") => Study::Recipe,
@@ -47,7 +49,9 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             Grid::configure(&cc.egui_ctx);
             let mut grid = Grid::standalone(study);
-            if rhythms {
+            if renderer {
+                grid.open_renderer();
+            } else if rhythms {
                 grid.open_rhythms();
             }
             Ok(Box::new(Desktop {

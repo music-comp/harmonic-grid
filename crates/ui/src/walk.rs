@@ -1,6 +1,7 @@
 //! Editor controls for the shared performance engine.
 use harmonic_grid_engine::{
-    Engine, HarmonyConfig, Register, VisualClock, Voicing, VoicingMode, VoicingTable,
+    Engine, EventLog, HarmonyConfig, NoteRenderer, PreviewClock, Register, RenderConfig,
+    RenderError, RenderStatus, VisualClock, Voicing, VoicingMode, VoicingTable,
 };
 pub(crate) use harmonic_grid_engine::{LENGTHS, Reason};
 use music_comp_mt::harmony::DiatonicRelation;
@@ -26,6 +27,10 @@ pub(crate) struct WalkPatch {
     pub running: bool,
     pub engine: Engine,
     pub voices: Voicing,
+    pub renderer: NoteRenderer,
+    pub events: EventLog,
+    pub render_error: Option<RenderError>,
+    virtual_clock: PreviewClock,
     clock: VisualClock,
 }
 impl Default for WalkPatch {
@@ -47,12 +52,26 @@ impl Default for WalkPatch {
             running: false,
             engine,
             voices,
+            renderer: NoteRenderer::default(),
+            events: EventLog::default(),
+            render_error: None,
+            virtual_clock: PreviewClock::default(),
             clock: VisualClock::default(),
         }
     }
 }
 impl WalkPatch {
     fn reset(&mut self, seed: u64) {
+        self.stop();
+        let log = &mut self.events;
+        self.renderer
+            .reset_epoch(self.virtual_clock.last().unwrap_or(0), &mut |e| {
+                log.record(e)
+            })
+            .expect("preview cleanup");
+        self.virtual_clock.reset();
+        self.events = EventLog::default();
+        self.render_error = None;
         let config = HarmonyConfig {
             start: self.start,
             relation: self.relation,
@@ -67,7 +86,6 @@ impl WalkPatch {
             .expect("validated editor controls");
         self.voices.reset(self.start).expect("validated start");
         self.active_seed = seed;
-        self.stop();
     }
     pub fn restart(&mut self) {
         self.reset(self.seed);
@@ -93,20 +111,77 @@ impl WalkPatch {
         self.engine.effective_q()
     }
     fn tick(&mut self) {
+        let time = self
+            .virtual_clock
+            .next_subdivision(self.bpm)
+            .expect("validated preview tempo");
         self.engine
             .set_parameters(self.length, self.q, self.locked, self.lfo)
             .expect("validated editor controls");
         let frame = self.engine.tick_next();
         self.voices.consume(&frame).expect("matching engine frame");
+        let voices = self.voices.snapshot();
+        let log = &mut self.events;
+        let result = if self.renderer.snapshot().status == RenderStatus::Stopped {
+            self.renderer.start(time, &voices, &mut |e| log.record(e))
+        } else {
+            self.renderer.process(time, &voices, &mut |e| log.record(e))
+        };
+        if let Err(error) = result {
+            self.render_error = Some(error);
+            self.running = false;
+            self.clock.stop();
+        }
     }
-    fn initialize(&mut self) {
+    pub fn initialize(&mut self) {
         if self.engine.snapshot().next_subdivision == 0 {
             self.tick();
+        } else if self.renderer.snapshot().status == RenderStatus::Stopped {
+            let log = &mut self.events;
+            if let Err(error) = self.renderer.start(
+                self.virtual_clock.last().unwrap_or(0),
+                &self.voices.snapshot(),
+                &mut |e| log.record(e),
+            ) {
+                self.render_error = Some(error);
+            }
         }
     }
     pub fn stop(&mut self) {
         self.running = false;
         self.clock.stop();
+        let log = &mut self.events;
+        if let Err(error) = self
+            .renderer
+            .stop(self.virtual_clock.last().unwrap_or(0), &mut |e| {
+                log.record(e)
+            })
+        {
+            self.render_error = Some(error);
+        }
+    }
+    pub fn configure_renderer(&mut self, config: RenderConfig) {
+        let log = &mut self.events;
+        self.render_error = self
+            .renderer
+            .configure(
+                self.virtual_clock.last().unwrap_or(0),
+                config,
+                &self.voices.snapshot(),
+                &mut |e| log.record(e),
+            )
+            .err();
+    }
+    pub fn panic(&mut self) {
+        self.stop();
+    }
+    pub fn recover_renderer(&mut self) {
+        if self.renderer.snapshot().status == RenderStatus::Fault {
+            self.render_error = self.renderer.recover().err();
+        }
+    }
+    pub fn preview_time(&self) -> Option<u64> {
+        self.virtual_clock.last()
     }
     pub fn start(&mut self, now: f64) {
         self.initialize();

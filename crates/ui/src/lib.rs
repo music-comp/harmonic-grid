@@ -3,6 +3,7 @@ mod colour;
 #[cfg(test)]
 mod interactions;
 mod patch;
+mod renderer_view;
 mod rhythm_view;
 mod studies;
 mod voice_view;
@@ -25,6 +26,7 @@ pub struct Grid {
     walk: walk::WalkPatch,
     walk_layout: walk_view::WalkLayout,
     rhythm_view: rhythm_view::RhythmView,
+    renderer_view: renderer_view::RendererView,
     walk_canvas: Canvas,
     study: Study,
     module: PitchCircle,
@@ -73,6 +75,12 @@ impl Grid {
     pub fn open_rhythms(&mut self) {
         self.select_study(Study::Walk);
         self.rhythm_view.open = true;
+    }
+    /// Open the silent note renderer controls and its rhythm/voice monitor.
+    pub fn open_renderer(&mut self) {
+        self.open_rhythms();
+        self.renderer_view.open = true;
+        self.walk.initialize();
     }
     pub fn standalone(study: Study) -> Self {
         Self {
@@ -314,7 +322,9 @@ impl Grid {
             .frame(Frame::NONE)
             .show(ui, |ui| self.sheet(ui));
         if self.study == Study::Walk {
-            self.rhythm_view.show(ui.ctx(), &mut self.walk);
+            self.rhythm_view
+                .show(ui.ctx(), &mut self.walk, &mut self.renderer_view.open);
+            self.renderer_view.show(ui.ctx(), &mut self.walk);
         }
     }
 }

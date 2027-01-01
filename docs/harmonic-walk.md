@@ -10,6 +10,9 @@ default harmonic decision per quarter. Open **Rhythm patch** to route the
 independent sources and inspect the registered voice lanes. See the
 [performance guide](performance.md) for the current clock, routing,
 voicing controls and Rust examples.
+Use `cargo run --locked -- --renderer --windowed` to open the silent note
+renderer alongside the rhythm patch. The performance guide explains the
+preview gates, timed events and cleanup controls.
 
 ## Prepare local checkouts
 
