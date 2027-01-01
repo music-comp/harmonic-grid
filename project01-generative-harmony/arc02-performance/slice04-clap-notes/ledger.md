@@ -1,0 +1,11 @@
+# Slice04 ledger
+
+| ID | Criterion | Status | Evidence |
+|---|---|---|---|
+| C1 | Distinct signed Harmonic Grid Notes product preserves preview and supplies actual native note ports, disarmed default and normal host controls for both examples/independent rhythms | open | Native ABI identity/ports/parameter/remote-page/disarmed/arm/route traces; root discovery/install recipe |
+| C2 | Shared engine/voicing/acknowledged renderer follow sample-accurate host transport and survive stop/seek/loop/reset/bypass/failure without RT allocation/free/locks or lost accepted ownership | open | Actual ABI offsets/partitions/tempo/intra-block transitions, reset/cleanup/sink failure and process/reset allocation guard |
+| C3 | All approved source/harmonic/voicing/renderer settings work from normal device controls and shared current GUI, independent of editor lifetime/trace capacity | open | Part B full parameters/source independence/current snapshots/closed/reopen/drop proofs |
+| C4 | Root demonstrates an early actual Zebra route in isolated Bitwig before final listening acceptance | open | Root's exact host/source/bundle/settings/actions/note/audio observation relay; automated host alone insufficient |
+| C5 | Reproducible prepared handoff supports documented fast/offline limits, independent instances, ordinary checkouts and every existing native/positive workflow | open | Part B refill/retirement/exhaustion/offline timing and capacity tests, clone/native regression receipts and final bundle provenance |
+
+Current Part A contributes C1/C2 and enables C4. Its finite cold64 reserve/guiless parameter subset cannot close C3/C5 or the whole slice. Full approved Part B follows continuously while root trials the early candidate. Actual musical Operator listening remains slice05/A5.
