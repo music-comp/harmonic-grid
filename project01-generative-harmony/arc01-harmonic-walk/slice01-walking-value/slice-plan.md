@@ -12,4 +12,5 @@ Verification: public integration tests distinguish identity from equal pitch con
 
 ## Assignment history
 
-- Initial `cc-prompt.md`, 2026-12-31, no predecessor: active, reusable walking value. Next owner CC after committed plan dispatch.
+- Initial `cc-prompt.md`, 2026-12-31, no predecessor: superseded for completion by iteration01; implementation/precommit gates attested, package navigation gap found before commit.
+- `cc-prompt-iteration01.md`, 2026-12-31, predecessor `cc-prompt.md`: active. One crate-local symlink exposes the canonical root lesson at the packaged README-relative path; all original obligations retained. Current assignment: iteration01, owner CC.
