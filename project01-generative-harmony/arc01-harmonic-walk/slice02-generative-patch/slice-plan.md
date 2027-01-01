@@ -15,6 +15,7 @@ Author source inspection covered Grid toolbar/sheet/show, Study and old tests, P
 ## Assignment history
 
 - Initial `cc-prompt.md`, 2026-12-31, no predecessor: superseded for completion by iteration01; full implementation contract retained.
-- `cc-prompt-iteration01.md`, 2026-12-31, predecessor cc-prompt.md: active. Author clarified the optional locked fixture's units:−4 third-choices means−8 degree indices≡−1 modulo7. Current assignment: iteration01 plus retained initial contract, owner CC. This unstarted clarification is not an executed repair pass. CDC owns planning/index and independent review; no sibling source/index ownership passes to CC.
+- `cc-prompt-iteration01.md`, 2026-12-31, predecessor cc-prompt.md: superseded for completion by iteration02. Author clarified optional locked fixture units:−4 third-choices means−8 degree indices≡−1 modulo7; no executed repair pass.
+- `cc-prompt-iteration02.md`, 2026-12-31, predecessor iteration01: active. Operator relay limits new HG source AGENTS.md to accurate planning pointers/durable facts; no permanent policies inferred from mt-rs or temporary implementation authority. Current assignment: iteration02 plus retained initial/iteration01 contracts, owner CC. No executed repair pass. CDC owns planning/index and independent review; sibling inputs remain read-only.
 
 Author readiness: inspected actual source/dependencies and resolved all binding lifecycle, selection, session, timing and UI integration choices. Exact control/trace oracles and native gate routes are executable; single-home docs and portable dependency assembly are defined. Packet is coherent and leaves local layout/helper mechanics to CC. No unresolved material question or external action.

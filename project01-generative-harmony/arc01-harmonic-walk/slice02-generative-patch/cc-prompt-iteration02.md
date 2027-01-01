@@ -1,0 +1,9 @@
+# CC clarification 02 — Source guidance scope
+
+Current assignment: `project01-generative-harmony/arc01-harmonic-walk/slice02-generative-patch/cc-prompt-iteration02.md`, predecessor `cc-prompt-iteration01.md`. Same CC model/settings/worktree/authority. Continue the entire retained initial assignment and iteration01 arithmetic clarification. No extra deliverable or gate.
+
+Operator relay from `/root`: keep new Harmonic Grid AGENTS.md limited to accurate planning pointers and durable repository facts. Do not copy mt-rs's enduring Rust-only or commit-attribution repository policies into Harmonic Grid, which has its own history. No permanent implementation authority for this temporary source worktree. This supersedes only the initial prompt's instruction to add Rust-only/helpers/trailers as HG-wide policy; those constraints continue to govern this authorized task and every task commit still uses both trailers.
+
+Binding source AGENTS.md content may be simply: “Planning artifacts live on orphan branch `planning`, worktree `.worktrees/planning`, under `project01-generative-harmony/`. Source, usable examples and user documentation live in the source checkout; consult the governing plan for current scope and authority.” Accurate durable facts may be added if necessary; no new mandatory project-wide policies or temporary feature-worktree authority. Keep current session ownership/roles and approved endpoint in planning records.
+
+Required-full before affected edits: this clarification and current slice plan/ledger. Retain all earlier reading/behavior/validation/return obligations. Record the changed guidance/readback in existing artifacts/cc-evidence.md. Return and closing report identify iteration02, with predecessor prompts preserved. Read back canonical close/ledger paths before completion; CDC independently reviews the actual source guidance and rendered screenshot.
