@@ -142,7 +142,14 @@ impl Rhythm {
 
     pub fn hits(self) -> Vec<usize> {
         (0..self.steps)
-            .filter(|i| (i + self.steps - self.rotation) * self.pulses % self.steps < self.pulses)
+            .filter(|&i| {
+                harmonic_grid_engine::euclidean_hit(
+                    i as u64,
+                    self.pulses,
+                    self.steps,
+                    self.rotation,
+                )
+            })
             .collect()
     }
 

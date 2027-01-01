@@ -3,6 +3,7 @@ mod colour;
 #[cfg(test)]
 mod interactions;
 mod patch;
+mod rhythm_view;
 mod studies;
 mod walk;
 mod walk_view;
@@ -22,6 +23,7 @@ pub struct Grid {
     patch: patch::Patch,
     walk: walk::WalkPatch,
     walk_layout: walk_view::WalkLayout,
+    rhythm_view: rhythm_view::RhythmView,
     walk_canvas: Canvas,
     study: Study,
     module: PitchCircle,
@@ -66,6 +68,11 @@ fn tool(ui: &mut Ui, rect: Rect, symbol: &str, tip: &str) -> bool {
 }
 
 impl Grid {
+    /// Open the Walk study's interactive rhythm patch.
+    pub fn open_rhythms(&mut self) {
+        self.select_study(Study::Walk);
+        self.rhythm_view.open = true;
+    }
     pub fn standalone(study: Study) -> Self {
         Self {
             study,
@@ -247,8 +254,13 @@ impl Grid {
             }
         }
         if self.study == Study::Walk {
-            self.walk_layout
-                .draw(&mut self.walk, ui, &mut self.canvas, self.module.palette);
+            self.walk_layout.draw(
+                &mut self.walk,
+                ui,
+                &mut self.canvas,
+                self.module.palette,
+                &mut self.rhythm_view.open,
+            );
             return;
         }
         if self.study != Study::Palette {
@@ -300,5 +312,8 @@ impl Grid {
         CentralPanel::default()
             .frame(Frame::NONE)
             .show(ui, |ui| self.sheet(ui));
+        if self.study == Study::Walk {
+            self.rhythm_view.show(ui.ctx(), &mut self.walk);
+        }
     }
 }

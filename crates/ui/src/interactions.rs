@@ -195,12 +195,15 @@ fn walk_controls_trace_and_circle_follow_real_pointer() {
     assert!(app.grid.study == Study::Walk);
     for expected in [3, 5, 3, 3] {
         app.click(pos2(197., 167.));
-        assert_eq!(app.grid.walk.walk.current_index(), expected);
+        assert_eq!(app.grid.walk.engine.current_index(), expected);
     }
-    assert_eq!(app.grid.walk.walk.indices(), [1, 3, 5, 3, 3]);
-    assert_eq!(app.grid.walk.trace[3].reason, crate::walk::Reason::GateHold);
+    assert_eq!(app.grid.walk.engine.snapshot().decisions, 4);
+    assert_eq!(
+        app.grid.walk.engine.event(3).unwrap().reason,
+        crate::walk::Reason::GateHold
+    );
     app.click(pos2(272., 167.));
-    assert!(app.grid.walk.trace.is_empty());
+    assert_eq!(app.grid.walk.engine.snapshot().decisions, 0);
     app.click(pos2(574., 226.)); // length 8
     assert_eq!(app.grid.walk.length, 8);
     app.click(pos2(424., 312.)); // lock
@@ -215,7 +218,7 @@ fn walk_controls_trace_and_circle_follow_real_pointer() {
     assert_eq!(app.grid.walk.start, 0);
     app.click(pos2(197., 167.));
     assert_eq!(
-        app.grid.walk.trace[0].reason,
+        app.grid.walk.engine.event(0).unwrap().reason,
         crate::walk::Reason::NoChoices
     );
     app.click(pos2(125., 167.)); // start
@@ -233,8 +236,8 @@ fn walk_tab_keyboard_layout_and_embedded_instances_are_independent() {
     let b = Grid::embedded();
     a.drag(pos2(130., 122.), pos2(162., 138.));
     a.click(pos2(197. + 32., 167. + 16.));
-    assert_eq!(a.grid.walk.trace.len(), 1);
-    assert!(b.walk.trace.is_empty());
+    assert_eq!(a.grid.walk.engine.snapshot().decisions, 1);
+    assert_eq!(b.walk.engine.snapshot().decisions, 0);
     a.click(pos2(157., 183.)); // moved start
     assert!(a.grid.walk.running);
     a.click(pos2(387., 27.));
@@ -247,7 +250,7 @@ fn walk_tab_keyboard_layout_and_embedded_instances_are_independent() {
         modifiers: Modifiers::NONE,
     }]);
     assert!(a.grid.study == Study::Walk);
-    assert_eq!(a.grid.walk.trace.len(), 1);
+    assert_eq!(a.grid.walk.engine.snapshot().decisions, 1);
     let out = a.frame(vec![Event::Key {
         key: Key::F,
         physical_key: None,
@@ -268,8 +271,11 @@ fn automatic_frame_draws_new_machine_and_walk_readouts_together() {
     let mut app = Session::default();
     app.grid.walk.start(0.);
     app.frame_at(vec![], 10.);
-    let output = app.frame_at(vec![], 10.125);
-    assert_eq!(app.grid.walk.walk.current_index(), 3);
+    for i in 1..4 {
+        app.frame_at(vec![], 10. + i as f64 * 0.125);
+    }
+    let output = app.frame_at(vec![], 10.5);
+    assert_eq!(app.grid.walk.engine.current_index(), 3);
     let labels: Vec<_> = output
         .shapes
         .iter()
@@ -372,4 +378,81 @@ fn narrow_toolbar_keeps_last_tab_and_zoom_out_separate() {
         out.textures_delta.clear();
     }
     assert_eq!(app.grid.canvas.zoom, 0.9);
+}
+
+#[test]
+fn rhythm_sockets_connect_fanout_disconnect_reset_and_edit() {
+    use harmonic_grid_engine::{Destination, PulseKind, SourceId};
+    let mut app = Session::default();
+    app.frame(vec![]);
+    app.click(pos2(585., 481.));
+    assert!(app.grid.rhythm_view.open);
+    app.frame(vec![]);
+    let [sources, dests] = app.grid.rhythm_view.sockets.unwrap();
+    let source = SourceId::new(1).unwrap();
+    app.click(sources[1].center());
+    app.click(dests[0].center());
+    app.click(dests[1].center());
+    assert_eq!(
+        app.grid.walk.engine.route(Destination::Harmony).unwrap(),
+        Some(source)
+    );
+    assert_eq!(
+        app.grid
+            .walk
+            .engine
+            .route(Destination::Articulation)
+            .unwrap(),
+        Some(source)
+    );
+    app.drag(sources[2].center(), dests[4].center());
+    assert_eq!(
+        app.grid.walk.engine.route(Destination::Voice(2)).unwrap(),
+        Some(SourceId::new(2).unwrap())
+    );
+    app.click(pos2(dests[0].right() - 14., dests[0].center().y));
+    assert_eq!(
+        app.grid.walk.engine.route(Destination::Harmony).unwrap(),
+        None
+    );
+    assert_eq!(
+        app.grid
+            .walk
+            .engine
+            .route(Destination::Articulation)
+            .unwrap(),
+        Some(source)
+    );
+    app.click(sources[1].center());
+    let origin = sources[0].min - vec2(8., 24.);
+    let rotate = origin + vec2(490., 283.);
+    app.click(rotate);
+    app.click(rotate);
+    let key = |key, modifiers| Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    };
+    app.frame(vec![key(Key::A, Modifiers::COMMAND)]);
+    app.frame(vec![
+        key(Key::Num3, Modifiers::NONE),
+        Event::Text("3".into()),
+    ]);
+    app.frame(vec![key(Key::Enter, Modifiers::NONE)]);
+    assert_eq!(
+        app.grid.walk.engine.source(source).kind,
+        PulseKind::Euclidean {
+            pulses: 1,
+            steps: 16,
+            rotation: 3
+        }
+    );
+    app.click(origin + vec2(190., 361.));
+    assert!(
+        Destination::ALL
+            .into_iter()
+            .all(|d| app.grid.walk.engine.route(d).unwrap().is_none())
+    );
 }

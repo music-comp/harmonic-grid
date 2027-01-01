@@ -1,10 +1,11 @@
 [workspace]
-members = ["crates/ui", "crates/clap"]
+members = ["crates/ui", "crates/clap", "crates/engine"]
 resolver = "3"
 
 [workspace.dependencies]
 egui = "0.36.1"
 harmonic-grid-ui = { path = "crates/ui" }
+harmonic-grid-engine = { path = "crates/engine" }
 music-comp-mt = { path = "../mt-rs/crates/mt" }
 oxurack-mod-turingmachine = { path = "../oxurack/crates/oxurack-mod-turingmachine", default-features = false }
 

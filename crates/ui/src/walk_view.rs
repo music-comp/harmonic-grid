@@ -25,7 +25,6 @@ const SIZES: [Vec2; 5] = [
 ];
 const EXTENT: Vec2 = vec2(960., 540.);
 const MINT: Color32 = Color32::from_rgb(102, 229, 207);
-const GOLD: Color32 = Color32::from_rgb(255, 207, 101);
 
 #[derive(Default)]
 pub(crate) struct WalkLayout {
@@ -47,6 +46,7 @@ impl WalkLayout {
         ui: &mut Ui,
         canvas: &mut Canvas,
         palette: Palette,
+        rhythm_open: &mut bool,
     ) {
         let p = ui.painter().clone();
         let origin = canvas.paint(&p, ui.max_rect(), EXTENT);
@@ -139,8 +139,17 @@ impl WalkLayout {
             ui.ctx().request_repaint_after(Duration::from_millis(16));
         }
         walk_readout(&views[3], model);
+        if button(
+            &views[3],
+            ui,
+            views[3].rect(425., 48., 160., 26.),
+            "Rhythm patch",
+            *rhythm_open,
+        ) {
+            *rhythm_open = !*rhythm_open;
+        }
         let pitches = model
-            .walk
+            .engine
             .current()
             .chord
             .pitch_classes_in_chord_order()
@@ -156,7 +165,7 @@ impl WalkLayout {
         p.text(
             views[4].at(160., 255.),
             Align2::CENTER_CENTER,
-            LABELS[model.walk.current_index()],
+            LABELS[model.engine.current_index()],
             FontId::monospace(17. * z),
             INK,
         );
@@ -236,17 +245,11 @@ fn clock_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch, now: f64) {
 }
 
 fn clock_readout(v: &View<'_>, m: &WalkPatch) {
-    v.label(12., 154., "4 pulses / quarter", 12., SOFT);
+    v.label(12., 154., "Step = quarter · 4 ticks", 12., SOFT);
     v.label(
         12.,
         171.,
-        if m.full() {
-            "Session full — Restart to begin again"
-        } else if m.running {
-            "Running"
-        } else {
-            "Stopped"
-        },
+        if m.running { "Running" } else { "Stopped" },
         11.,
         SOFT,
     );
@@ -293,9 +296,10 @@ fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
 }
 
 fn machine_readout(v: &View<'_>, m: &WalkPatch) {
-    let read = m
-        .trace
-        .last()
+    let snapshot = m.engine.snapshot();
+    let read = snapshot
+        .last
+        .as_ref()
         .map(|t| {
             format!(
                 "DAC {:03}  Gate {}  {:04X}",
@@ -306,9 +310,9 @@ fn machine_readout(v: &View<'_>, m: &WalkPatch) {
         })
         .unwrap_or_else(|| "DAC —   Gate —   Register —".into());
     v.label(12., 243., &read, 13., INK);
-    let q = m
-        .trace
-        .last()
+    let q = snapshot
+        .last
+        .as_ref()
         .map_or_else(|| m.effective_q(), |t| t.outputs.inversion_probability);
     v.label(12., 263., &format!("Last effective q {q:.3}"), 12., SOFT);
 }
@@ -351,21 +355,20 @@ fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
 }
 
 fn walk_readout(v: &View<'_>, m: &WalkPatch) {
-    let index = m.walk.current_index();
+    let index = m.engine.current_index();
+    let snapshot = m.engine.snapshot();
     v.label(
         12.,
         59.,
         &format!(
-            "Now  {} [{}]     Pulses  {} / 4096",
-            LABELS[index],
-            index,
-            m.trace.len()
+            "Now  {} [{}]     Decisions  {} · dropped {}",
+            LABELS[index], index, snapshot.decisions, snapshot.dropped
         ),
         15.,
         INK,
     );
     let choices = m
-        .walk
+        .engine
         .choices()
         .iter()
         .map(|&i| format!("{} [{i}]", LABELS[i]))
@@ -381,9 +384,9 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
         13.,
         SOFT,
     );
-    let last = m
-        .trace
-        .last()
+    let last = snapshot
+        .last
+        .as_ref()
         .map(|t| {
             format!(
                 "Last  {} > {}  {:?}",
@@ -399,7 +402,17 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
         12.,
         SOFT,
     );
-    for (i, t) in m.trace.iter().rev().take(8).enumerate() {
+    for (i, t) in (0..snapshot
+        .decisions
+        .min(harmonic_grid_engine::HISTORY as u64)
+        .min(8) as usize)
+        .filter_map(|i| {
+            m.engine.event(
+                snapshot.decisions.min(harmonic_grid_engine::HISTORY as u64) as usize - 1 - i,
+            )
+        })
+        .enumerate()
+    {
         let col = i / 4;
         let row = i % 4;
         let reason = match t.reason {
@@ -409,7 +422,7 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
         };
         let line = format!(
             "{:>4}  {}>{}  {:02X}  {}  {}",
-            t.pulse,
+            t.sequence,
             LABELS[t.from],
             LABELS[t.to],
             t.outputs.dac_byte,
@@ -423,8 +436,5 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
             FontId::monospace(11. * v.z),
             INK,
         );
-    }
-    if let Some(error) = &m.error {
-        v.label(12., 210., error, 12., GOLD);
     }
 }

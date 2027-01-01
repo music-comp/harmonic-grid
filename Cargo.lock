@@ -1068,10 +1068,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "harmonic-grid-engine"
+version = "0.1.0"
+dependencies = [
+ "music-comp-mt",
+ "oxurack-mod-turingmachine",
+]
+
+[[package]]
 name = "harmonic-grid-ui"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "harmonic-grid-engine",
  "music-comp-mt",
  "oxurack-mod-turingmachine",
 ]

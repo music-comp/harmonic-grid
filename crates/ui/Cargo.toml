@@ -9,3 +9,4 @@ publish = false
 egui.workspace = true
 music-comp-mt.workspace = true
 oxurack-mod-turingmachine.workspace = true
+harmonic-grid-engine.workspace = true

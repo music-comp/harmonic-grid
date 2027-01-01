@@ -5,6 +5,11 @@ space, a walk and a pitch circle. The standalone and CLAP editors share the
 controls. The patch produces silent visual values. The CLAP plug-in continues
 to pass stereo audio through unchanged.
 
+The shared clock now uses four sixteenth subdivisions per quarter, with one
+default harmonic decision per quarter. Open **Rhythm patch** to route the
+independent sources. See the [performance guide](performance.md) for the
+current clock, routing and Rust example.
+
 ## Prepare local checkouts
 
 The workspace was tested with Rust 1.100.1 and the macOS Command Line Tools.
@@ -47,17 +52,17 @@ list produces a hold.
 
 ## Explore the controls
 
-- **Start** runs the visual clock at four pulses per quarter. **Stop** pauses
-  it. **Step** advances once and reanchors the clock while running.
+- **Start** runs the visual clock at four subdivisions per quarter. **Stop**
+  pauses it. **Step** advances one quarter and reanchors the clock while running.
 - Changing the relation or start chord rebuilds the session and stops it.
   Edit the seed and click **Restart** to apply it. Restart reconstructs the
   engine, clears the trace and replays from the selected start on the next step.
 - Length and base q changes apply on the next pulse. **Lock q=0** suppresses
   inversion and LFO modulation while retaining the base q. The optional sine
   LFO varies q over 32 pulses. Unlock to see the effect in the visual trace.
-- The latest eight rows are shown with the full pulse count. After 4096 pulses
-  the session stops. Click **Restart** to begin again. Switch away from Walk
-  to stop it, and switch back to retain the session.
+- The latest eight rows are shown with the total decision and dropped counts.
+  The engine retains 256 observations and continues running as older rows roll
+  out. Switch away from Walk to stop it, and switch back to retain the session.
 
 Drag dotted headers to move modules in 16-point increments. Drag the paper
 to pan, scroll to zoom and use **Home** or the centre button to recover the
