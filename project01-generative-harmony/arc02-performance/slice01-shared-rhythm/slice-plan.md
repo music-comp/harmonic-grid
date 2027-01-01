@@ -15,6 +15,7 @@ Checks: core integration/negative tests and real allocation guard; existing posi
 ## Assignment history
 
 - Initial cc-prompt.md,2027-01-01, no predecessor: superseded for completion by clarification01, full contract retained.
-- cc-prompt-iteration01.md,2027-01-01, predecessor cc-prompt.md: active. Author permits the normal standalone Rhythm-patch entry option in src/main.rs for reproducible native point-of-use capture, records explicit default-follow mask and fractional-tempo tests. In-flight clarification, not an executed repair pass; no budget reset. CC executes this increment only then returns source/index for CDC; no slice02 until issued.
+- cc-prompt-iteration01.md,2027-01-01, predecessor cc-prompt.md: superseded for completion by clarification02; native-entry allowance and mask/fractional-tempo proof retained. In-flight clarification, not an executed repair pass; no budget reset.
+- cc-prompt-iteration02.md,2027-01-01, predecessor iteration01: active. CDC compared removed original unit tests with the new suite and requires restoration of positive RootFifth/locked-seed/LFO/live-edit/pending-seed/clock/replay assertions under their current owners. The old4096 cap is intentionally superseded by bounded-ring continuous-performance tests. This is bounded pre-completion regression restoration, no feature expansion. CC executes this increment only then returns source/index for CDC; no slice02 until issued.
 
 Author readiness: source-grounded, design-complete, guideline-applied, executable and falsifiable; the approved six-lane independent routing is not replaced by an editor-only or single global rhythm. No unresolved product decision blocks this slice.
