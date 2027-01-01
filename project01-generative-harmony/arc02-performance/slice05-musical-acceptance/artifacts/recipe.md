@@ -1,5 +1,7 @@
 # Slice05 trial recipe
 
+**Final status2027-01-01:** all M1–M5 and Arc02 accepted at c10/native3a/installed d98af78c. Trial01, exact Operator verdict and trial02 complete the live evidence; fresh final Sol composition review accepted. P3 remains separate. Historical recipe/setup below is retained; final actual state was stopped1.1.1/30BPM/Arm On/routes restored/window On/solo/loop Off/unsaved, sustained timbre/current preset unclaimed.
+
 ## Candidate and evidence
 
 The documentation commit is cadce22ff5f2109eb27822de7c53eaee7ce2e1b2.
@@ -78,24 +80,25 @@ separately.
 - [x] Trial01 records actual discovery/pre-Zebra order, fresh piano disarmed
   default, Arm/play and direct organ/piano hearing. See live-bitwig-2027-01-01-trial01.md.
   User-modified organ Relation/LFO do not establish the exact default fixture.
-- [ ] Complete the broader sound-choice comparison through sustained and
-  clear-attack sounds. Same-piano Articulation2→0 A/B is observed and credited
-  to M2; organ was heard with user-modified Relation/LFO, with no controlled
-  organ A/B or independent live pitch/timestamp measurement claimed. See trial01.
-- [ ] Change Harmony to 4, Articulation to 5 and each Voice route separately.
-  Try fanout, route 0 recovery and the three source kinds through host
-  controls. Restore the comparison settings afterward.
-- [ ] Window-button off/on continuity observed; floating contents unavailable.
-  Actual current-snapshot freshness/target/gates on reopening still unverified.
-- [ ] Stop, disarm, bypass and restart or seek/loop. Record releases and
-  any stuck notes, including a bounded repeated-start check and any
-  Preparing state. Unprepared configurations can start later without
-  catch-up. Unlimited immediate offline restarts are not guaranteed.
+- [x] Accepted Arc02 listening: organ/piano heard, same-piano Articulation2→0 A/B
+  observed, and Duncan explicitly accepted both variants after comparison. No
+  controlled organ A/B or independent live pitch/event-time measurement claimed;
+  fresh final A5 review accepts the recorded coverage. See trial01/M5 receipt.
+- [x] Trial02 independently read-back H→4, Art→5, V1→6, V2→4 sharedH,
+  V4→2, V3→1, V2→0 alone, restored all defaults; continuous changing sound.
+  Inner source settings/seeds not inspected; exact law/independence in native proof.
+- [x] Trial02 closed-window playback continued; reopened during playback and
+  Duncan directly confirmed fresh targets/waiting voices/gates. Root saw arranger only.
+- [x] Trial02 disarm/rearm, actual HG device-power bypass/re-enable, two bounded
+  start-stop-reset cycles, actual two-bar wrap/opening repeat and final silence.
+  No host offline stress/Preparing/counter claim; native exact bounds retained,
+  no unlimited immediate offline guarantee.
 - [x] Post-comparison2027-01-01: “I heard the difference and accept both for Arc 02”.
   See operator-acceptance-2027-01-01.md. M5 satisfied; remaining M3/M4 evidence
   still required before final closure. Earlier pre-A/B feedback retained separately.
 
-No live result or Operator verdict is filled in here. Audio and the
+The checked live dispositions above are backed by the named root/Operator
+receipts and are separate from the expected native trace. Audio and the
 Bitwig project remain outside the repositories.
 
 Wording followup cc-prompt-iteration01.md is committed at

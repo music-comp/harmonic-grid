@@ -1,5 +1,13 @@
 # CDC retrospective — available Arc02 composition
 
+## Final live closure — 2027-01-01
+
+Arc02 is now accepted/closed at c10/native3a/installed d98af78c; native and live evidence compose without replacing one another. Trial01's modified organ settings/pre-A-B praise stayed distinct; actual same-piano A/B and exact subsequent “I heard the difference and accept both for Arc 02” resolved listening. Trial02 used Duncan's30BPM/sustained sound, with track label not mistaken for a preset. Root directly heard controls/lifecycle; Duncan directly witnessed fresh reopened targets/waiting/gates while root capture saw only arranger. Fresh approved Sol final read-only A5/composition check accepted and original CDC disposed all child/A1–A5/P2. P3 remains separate/open.
+
+Retaining input retries/tab/save-prompt cancellation prevented ineffective gestures from becoming acceptance claims. The live bounded cycles/loop/quiet were enough when combined with native exact ownership/reserve proof; no unsupported host offline stress, Preparing/counter or exact event-time claim was needed. Root alone controlled the host; no source change or new code tests for planning receipts. Return control for subsequently authorized source operations/later planning without doing them in this Arc02-only CDC assignment.
+
+## Historical technical-stage retrospective
+
 Native A1–A4 and non-live documentation are accepted; actual Bitwig/Duncan A5 remains open. This retrospective records the completed technical scope and ready handoff, not whole-arc closure. Source headc10cedd5 contains accepted native code3a558cdf plus four Markdown-only changes. Root installed and verified normal d98af78c, heard/tested actual Zebra routes and explicitly directed ready handoff while Mac lock blocks live gates. No later arc or publication authority was used.
 
 The staged usable increments worked: shared deterministic rhythm first, bounded stable voicing, acknowledged rendering, then earliest actual native Notes route while full worker/host controls/editor continued. Shared target/current/gate ownership exposed the intended D7sus4 sonority without confusing it with the walk's Am7 catalogue target. Literal event oracles and actual instrument routing kept the work musical and inspectable. Editor closure/history loss never owns or ends performance.

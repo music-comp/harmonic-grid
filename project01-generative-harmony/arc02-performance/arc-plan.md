@@ -1,8 +1,8 @@
 # Arc 02 — Performance
 
-**Approved v1.0 · active · 2027-01-01**
+**Closed and accepted · 2027-01-01**
 
-**Current2027-01-01:** native3a/A1–A4/docsc10/C4/M1/M2 accepted; explicit post-comparison “I heard the difference and accept both for Arc 02” satisfies M5. Installed d98af78c/sourcec10/siblings reconfirmed. M3/M4 live evidence and final disposition remain pending. No independent live pitch/timestamp inference or source/UI/push/merge/later-arc action. See slice05 operator acceptance receipt.
+**Final:** sourcec10/native3a/installed d98af78c accepted; all child/A1–A5 criteria met with native70/ordinary proofs, trial01/02, exact post-comparison verdict and fresh final Sol review. No independent live exact pitch/timestamp, controlled organ A/B or unlimited host-capacity claim. P3 separate; no source/push/merge/later action by CDC. See closing-report.md.
 
 The approved goal is to hear the existing harmonic walk through Zebra on a Bitwig instrument track, with harmonic rhythm, articulation rhythm and all four individual voice rhythms independently patchable. Duncan approved this full draft and its behavior, then authorized all five slices through actual listening/closure using CDC Sol6.1 high and CC Luna6 high. Was: design-only, Arc01 authority ended; that execution hold is now superseded for Arc02 only. Commit this plan before implementation. Governing authority/preflight is in the parent project plan and planning AGENTS.md.
 

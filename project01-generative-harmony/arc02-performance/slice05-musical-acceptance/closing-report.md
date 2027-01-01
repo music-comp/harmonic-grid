@@ -1,5 +1,9 @@
 # Slice05 CC documentation proposed-done
 
+## Final CDC live closure — 2027-01-01
+
+All M1–M5 now accepted at c10/native3a/installed d98af78c; the historical CC documentation return below is preserved. Trial01 supplies actual route/A-B, operator-acceptance-2027-01-01.md supplies exact post-comparison acceptance, trial02 supplies individually verified live routing/fanout/recovery, direct user fresh-view witness, disarm/bypass/rearm/bounded restarts/actual loop/final silence. Native exact limits remain separately proven, no host offline stress or live pitch/event-timestamp claim. Fresh final Sol accepts A5/overall Arc02 with no blocking issue; original CDC closes slice05/Arc02 and accepts P2, retaining P3 as separate. No source/UI/install/push/merge/later-arc action in CDC closure.
+
 Source commit cadce22ff5f2109eb27822de7c53eaee7ce2e1b2 contains only
 README.md, docs/performance.md, docs/harmonic-walk.md and
 docs/zebra-performance.md. Both attribution trailers are contiguous.

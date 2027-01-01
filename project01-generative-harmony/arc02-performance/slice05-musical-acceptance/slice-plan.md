@@ -1,6 +1,6 @@
 # Slice05 — Actual musical acceptance
 
-Approved Arc02 scope; native/non-live/C4/M1/M2 retained. Post-comparison2027-01-01 acceptance “I heard the difference and accept both for Arc 02” now satisfies M5 at reconfirmed installed d98af78c. Await root's M3/M4 live evidence before final disposition; prior modified organ settings and pre-A/B feedback remain historical. This assignment is exclusive Arc02 planning acceptance, no source/CC/UI/install/push/merge/later-arc action or audio in Git. See artifacts/operator-acceptance-2027-01-01.md.
+**Closed/accepted2027-01-01.** All M1–M5 satisfied at sourcec10/native3a/installed d98af78c. Trial02 completes independent live route/closed-reopen/freshness and bounded lifecycle checks, composed with native exact limits; exact musical acceptance in dated Operator receipt. Original CDC and fresh final Sol review accept, no remaining blocking Arc02 finding. P3 separate/open. Local planning closure only, no source/CC/UI/install/push/merge/later-arc action or audio in Git.
 
 The usable outcome is a reproducible Bitwig instrument track with Harmonic Grid Notes before actual Zebra, practical host controls for independently changing harmony/articulation/each stable voice rhythm, and the two exact approved delayed-bass comparisons. Preserve the early actual offline Zebra results and cold-start negative control in ../slice04-clap-notes/artifacts/root-zebra-offline.md. They establish supplemental actual-synth behavior and root listening, while direct Bitwig and Operator acceptance remain separate open gates.
 
