@@ -80,8 +80,9 @@ patch** restores the default bank and clears the routes. Restore routes
 1/2/3/0/0/0 afterward. Clearing a route selects its default behavior.
 
 Enable **Arm**, then press the host's **Play** from the start. Arm permits
-notes when the host runs. The editor's Clock shows host time and offers Arm,
-Panic and Restart. Standalone Walk has its own Start, Stop and Step controls.
+notes when the host runs. The editor's Clock follows host transport, shows
+tempo and status, and offers Arm, Panic and Restart. Standalone Walk has
+its own Start, Stop and Step controls.
 Closing the Notes editor leaves the host performance running. On reopening,
 Updating remains until a newer snapshot arrives. If no notes sound, check
 Play, Arm, Bypass, host tempo and beat position, then the Zebra preset and
@@ -174,8 +175,8 @@ have one aggregate gate.
 
 The host clock needs a valid beat position and 30–240 BPM, an 8–384 kHz
 sample rate and blocks of 1–8192 samples. Activation prepares 64 starts.
-A background worker refills in batches of eight below the low-water mark
-of 32. Unprepared seed, start or relation changes and an exhausted reserve
+A background worker refills in batches of eight at or below the low-water
+mark of 32. Unprepared seed, start or relation changes and an exhausted reserve
 can defer a start. When ready, playback begins at subdivision zero without
 catching up missed time. Immediate repeated offline restarts have a bounded
 reserve. Check Preparing and the resource status before retrying.
