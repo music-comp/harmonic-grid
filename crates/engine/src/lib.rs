@@ -14,7 +14,8 @@ use music_comp_mt::{
     },
     scale::Mode,
 };
-use oxurack_mod_turingmachine::{StepOutputs, TuringMachine};
+pub use oxurack_mod_turingmachine::StepOutputs;
+use oxurack_mod_turingmachine::TuringMachine;
 use std::f64::consts::TAU;
 pub use voicing::{
     Register, VOICING_CAPACITY, VoiceSnapshot, Voicing, VoicingError, VoicingMode, VoicingTable,
@@ -143,7 +144,8 @@ pub fn euclidean_hit(step: u64, pulses: usize, steps: usize, rotation: usize) ->
 }
 
 impl SourceConfig {
-    fn validate(self) -> Result<(), ConfigError> {
+    /// Validate the pattern, physical length and probability.
+    pub fn validate(self) -> Result<(), ConfigError> {
         match self.kind {
             PulseKind::Division { period, phase }
                 if !(1..=64).contains(&period) || phase >= period =>
@@ -174,6 +176,23 @@ impl SourceConfig {
             .expect("validated physical length");
         tm.set_inversion_probability(self.q);
         tm
+    }
+}
+
+/// A privately seeded source prepared outside real-time processing.
+#[derive(Debug)]
+pub struct PreparedSource {
+    config: SourceConfig,
+    machine: TuringMachine,
+}
+impl PreparedSource {
+    /// Construct a fresh stream. This may allocate.
+    pub fn prepare(config: SourceConfig) -> Result<Self, ConfigError> {
+        config.validate()?;
+        Ok(Self {
+            config,
+            machine: config.prepare(),
+        })
     }
 }
 
@@ -244,7 +263,8 @@ impl Default for HarmonyConfig {
     }
 }
 impl HarmonyConfig {
-    fn validate(self) -> Result<(), ConfigError> {
+    /// Validate the starting member, physical length and probability.
+    pub fn validate(self) -> Result<(), ConfigError> {
         if self.start >= 7 {
             return Err(ConfigError::Start);
         }
@@ -459,6 +479,40 @@ impl Engine {
         self.machines[id.index()] = machine;
         self.source_outputs[id.index()] = None;
         Ok(())
+    }
+    /// Change a source's live pattern and probability without resetting its stream.
+    /// Validation precedes mutation. This operation allocates nothing.
+    pub fn set_source_live(
+        &mut self,
+        id: SourceId,
+        kind: PulseKind,
+        length: usize,
+        q: f32,
+    ) -> Result<(), ConfigError> {
+        let i = id.index();
+        let config = SourceConfig {
+            kind,
+            length,
+            q,
+            ..self.configs[i]
+        };
+        config.validate()?;
+        self.machines[i]
+            .try_set_physical_length(length)
+            .map_err(|_| ConfigError::Length)?;
+        self.machines[i].set_inversion_probability(q);
+        self.configs[i] = config;
+        Ok(())
+    }
+    /// Install a prepared stream and return the previous owner for off-thread disposal.
+    /// No source is dropped or advanced here.
+    pub fn exchange_source(&mut self, id: SourceId, prepared: PreparedSource) -> PreparedSource {
+        let i = id.index();
+        self.source_outputs[i] = None;
+        PreparedSource {
+            config: std::mem::replace(&mut self.configs[i], prepared.config),
+            machine: std::mem::replace(&mut self.machines[i], prepared.machine),
+        }
     }
     /// Change live harmonic length and q/LFO without consuming a decision.
     /// # Errors

@@ -1,68 +1,35 @@
 //! Harmonic Grid Notes, a native CLAP note generator.
+pub mod bridge;
 pub mod controller;
-use controller::{Controller, Controls, HostTime};
+pub mod factory;
+pub mod params;
+use bridge::{Publisher, Reader};
+use controller::{Controller, HostTime};
 use harmonic_grid_engine::NoteKind;
 use nice_plug::{
     midi::{Channel, Key, VoiceID},
     prelude::*,
 };
+use params::NotesParams;
 use std::sync::Arc;
 
-#[derive(Params)]
-struct NotesParams {
-    #[id = "armed"]
-    arm: BoolParam,
-    #[id = "bypass"]
-    bypass: BoolParam,
-    #[id = "harmony_route"]
-    harmony: IntParam,
-    #[id = "articulation_route"]
-    articulation: IntParam,
-    #[id = "voice_1_route"]
-    v1: IntParam,
-    #[id = "voice_2_route"]
-    v2: IntParam,
-    #[id = "voice_3_route"]
-    v3: IntParam,
-    #[id = "voice_4_route"]
-    v4: IntParam,
-}
-impl Default for NotesParams {
-    fn default() -> Self {
-        let route = |name, value| IntParam::new(name, value, IntRange::Linear { min: 0, max: 6 });
-        Self {
-            arm: BoolParam::new("Arm", false),
-            bypass: BoolParam::new("Bypass", false).make_bypass(),
-            harmony: route("Harmony source", 1),
-            articulation: route("Articulation source", 2),
-            v1: route("Voice 1 source", 3),
-            v2: route("Voice 2 source", 0),
-            v3: route("Voice 3 source", 0),
-            v4: route("Voice 4 source", 0),
-        }
-    }
-}
-impl NotesParams {
-    fn controls(&self) -> Controls {
-        Controls {
-            arm: self.arm.value(),
-            bypass: self.bypass.value(),
-            routes: [
-                self.harmony.value(),
-                self.articulation.value(),
-                self.v1.value(),
-                self.v2.value(),
-                self.v3.value(),
-                self.v4.value(),
-            ]
-            .map(|v| v.clamp(0, 6) as u8),
-        }
-    }
-}
-#[derive(Default)]
 struct Notes {
     params: Arc<NotesParams>,
     controller: Option<Controller>,
+    publisher: Publisher,
+    #[allow(dead_code)]
+    reader: Reader,
+}
+impl Default for Notes {
+    fn default() -> Self {
+        let (publisher, reader) = bridge::channel();
+        Self {
+            params: Arc::default(),
+            controller: None,
+            publisher,
+            reader,
+        }
+    }
 }
 impl Plugin for Notes {
     const NAME: &'static str = "Harmonic Grid Notes";
@@ -88,7 +55,9 @@ impl Plugin for Notes {
         if config.max_buffer_size == 0 || config.max_buffer_size > 8192 {
             return false;
         }
-        let Some(mut prepared) = Controller::prepare(f64::from(config.sample_rate)) else {
+        let Some((mut prepared, _)) =
+            Controller::prepare_with(f64::from(config.sample_rate), self.params.controls(), true)
+        else {
             return false;
         };
         if let Some(old) = self.controller.as_mut() {
@@ -100,6 +69,11 @@ impl Plugin for Notes {
     fn reset(&mut self) {
         if let Some(c) = self.controller.as_mut() {
             c.reset();
+        }
+    }
+    fn deactivate(&mut self) {
+        if let Some(c) = self.controller.as_mut() {
+            c.deactivate();
         }
     }
     fn process(
@@ -136,6 +110,7 @@ impl Plugin for Notes {
                 };
                 context.try_send_event(event).map_err(|_| ())
             });
+            self.publisher.publish(c.inspect());
         }
         ProcessStatus::KeepAlive
     }
@@ -147,18 +122,7 @@ impl ClapPlugin for Notes {
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
     const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::NoteEffect, ClapFeature::Utility];
     fn remote_controls(&self, context: &mut impl RemoteControlsContext) {
-        context.add_section("Performance", |section| {
-            section.add_page("Performance", |page| {
-                page.add_param(&self.params.arm);
-                page.add_param(&self.params.bypass);
-                page.add_param(&self.params.harmony);
-                page.add_param(&self.params.articulation);
-                page.add_param(&self.params.v1);
-                page.add_param(&self.params.v2);
-                page.add_param(&self.params.v3);
-                page.add_param(&self.params.v4);
-            })
-        });
+        self.params.pages(context);
     }
 }
 nice_export_clap!(Notes);

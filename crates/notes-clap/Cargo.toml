@@ -13,8 +13,11 @@ rt-check = ["nice-plug/assert_process_allocs"]
 
 [dependencies]
 harmonic-grid-engine.workspace = true
+music-comp-mt.workspace = true
+rtrb = "=0.4.0"
 nice-plug = { package = "harmonic-grid-nice-plug", path = "../../vendor/notes-nice-plug", default-features = false }
 
 [dev-dependencies]
 clap-sys = "0.5"
 libloading = "0.8"
+oxurack-mod-turingmachine.workspace = true

@@ -41,8 +41,9 @@ harmonic decision.
 Choose Division for a period and phase, Euclidean for hits, steps and forward
 rotation, or Turing for a register bit (0 is newest). Each Turing source has
 its own seed, physical length and inversion probability q. It advances on every
-subdivision independently of its connections. Editing a source reprepares that
-source alone. Divisions and Euclidean patterns retain phase against the clock.
+subdivision independently of its connections. Editing pattern, length or q
+preserves the source stream. Changing its seed prepares that source alone.
+Divisions and Euclidean patterns retain phase against the clock.
 
 ## Inspect the registered voices
 
@@ -170,40 +171,62 @@ settings and backward times are rejected. The preview records events locally
 and sends no MIDI or audio. The separate Notes plug-in sends native host note
 events. Hearing them requires a routed instrument.
 
-## Native Notes candidate
+## Native Notes generator
 
 Build the separate generator with `make check-notes-clap`. The signed bundle
-is `target/Harmonic Grid Notes.clap`. The preview plug-in remains a separate
-stereo pass-through product. Notes has no audio ports, no note input and one
-native CLAP note output. Its current controls are the host's generic
-parameters and the eight-slot Performance remote page. There is no Notes
-editor in this early candidate.
+is `target/Harmonic Grid Notes.clap`. The stereo preview remains a separate
+product. Notes has no audio ports, no note input and one native CLAP note
+output. Its normal host parameters are organized into Performance, Walk,
+Voicing, Renderer and six Source remote-control pages.
 
 Place Harmonic Grid Notes before a compatible instrument. Set the host tempo
 to 60 BPM, leave the transport stopped, enable Arm and start playback.
-The generator starts at D3 F3 A3 C4. At subdivisions 8, 9 and 10 the
-delayed-bass trace follows the table above. Set Articulation source to 0 and
-restart playback for the legato variant. If there are no notes, check Arm,
+The default generator starts at D3 F3 A3 C4. At subdivisions 8, 9 and 10
+the delayed-bass trace follows the table above. Set Articulation source to 0
+and restart playback for the legato variant. If there are no notes, check Arm,
 Bypass, transport playback, host tempo and beat position, and the instrument
 routing. Stop or disarm to release held notes.
 
-The six source controls range from 0 to 6. Zero restores the destination's
-default. Values 1–6 select the corresponding source in the rhythm patch.
-The defaults are Harmony 1, Articulation 2, Voice 1 source 3 and Voice 2–4
-source 0. A route edit takes effect at the next subdivision without restarting
-the streams. Bypass and disarm release held notes. A transport seek, loop,
-play restart or host reset starts a fresh seeded epoch at the new position.
-The clock requires a valid host beat position and tempo from 30–240 BPM.
-The supported rate is 8–384 kHz and the maximum block is 8192 samples.
+The six Performance route controls range from 0 to 6. Zero restores the
+destination's default. Values 1–6 select a source. The defaults are Harmony 1,
+Articulation 2, Voice 1 source 3 and Voice 2–4 source 0. A route edit takes effect
+at the next subdivision without restarting the streams. Bypass and disarm
+release held notes. A transport seek, loop, play restart or host reset starts
+a fresh seeded epoch. The clock requires a valid host beat position and tempo
+from 30–240 BPM, a rate of 8–384 kHz and blocks of 1–8192 samples.
 
-This early candidate prepares 64 fresh starts during activation. A 65th start
-releases notes and stops generating until reactivation. Playback within an
-epoch continues beyond the observation history limit. Reactivation prepares
-another 64 starts outside processing. The full settings, editor and
-background refill are still under development.
+Walk exposes the pending harmonic seed, Restart, length, q, Lock, LFO, start
+and relation. Toggle Restart to apply the pending seed. Start, relation,
+voicing mode and window changes preserve the active seed. The three voicing
+modes and seven windows use prepared tables. Saved host state restores the
+requested settings and starts a fresh performance; it does not save the live
+random state or history. Restart and Reset sources act on either toggle edge.
 
-Run `make check-notes-clap-rt` for the separate debug-assertion allocation-guard
-bundle and native ABI checks. This build does not replace the normal signed
-bundle. Output rejection retains acknowledged keys for bounded cleanup.
-Rearm after disabling the generator to recover. The generator produces
-events only. Hearing the result requires an instrument and a host route.
+Each Source page has Kind, Span, Phase/rotation, Hits, Turing bit, TM length,
+q and Seed. Phase wraps modulo Span and Hits is limited to Span. Division
+uses Span as its period, Euclidean uses Span as its step count, and Turing
+reads the selected bit. Pattern, length and q edits preserve the stream.
+A seed edit prepares and replaces only that source. Reset sources reprepares
+all six with their current settings. The host seed range is 0–65535.
+
+Renderer exposes channel 1–16, velocity 1–127, Sustain, duration 1–10000 ms,
+Retrigger voice, Detached 0–250 ms and Strum 0–250 ms. Scalar changes affect
+future attacks. Channel changes release old-channel ownership before new
+attacks. Output rejection retains acknowledged keys for bounded cleanup;
+disarm and rearm or explicitly reset to recover.
+
+## Preparation and limits
+
+Activation prepares 64 fresh starts for the current configuration. A worker
+refills in batches of eight at a low-water mark of 32. Requests, ready results
+and retirement have capacities 8, 16 and 128 respectively. Audio never waits
+for preparation. An unprepared seed, start or relation, or an exhausted
+reserve, may leave the generator preparing without new attacks. Once the
+matching state is ready, it starts at subdivision zero without replaying
+missed time. Unlimited immediate offline resets are not guaranteed. Ordinary
+playback continues beyond the 256-decision observation history limit.
+
+Run `make check-notes-clap-rt` for the separate debug allocation-guard bundle
+and native ABI checks. This build does not replace the normal signed bundle.
+The generator produces events only. Hearing the result requires an instrument
+and a host route.

@@ -1,7 +1,9 @@
 //! Six source sockets and six destination sockets for the shared engine.
 use crate::{colour::*, walk::WalkPatch};
 use egui::*;
-use harmonic_grid_engine::{Destination, LANES, LENGTHS, PulseKind, SourceId, default_sources};
+use harmonic_grid_engine::{
+    Destination, LANES, LENGTHS, PreparedSource, PulseKind, SourceId, default_sources,
+};
 
 const DESTS: [&str; LANES] = [
     "Harmony",
@@ -274,7 +276,18 @@ impl RhythmView {
                 DragValue::new(&mut config.q).range(0.0..=1.0).speed(0.01),
             );
             if config != original {
-                let _ = patch.engine.configure_source(id(self.selected), config);
+                if config.seed != original.seed {
+                    if let Ok(prepared) = PreparedSource::prepare(config) {
+                        let _old = patch.engine.exchange_source(id(self.selected), prepared);
+                    }
+                } else {
+                    let _ = patch.engine.set_source_live(
+                        id(self.selected),
+                        config.kind,
+                        config.length,
+                        config.q,
+                    );
+                }
             }
             if ui
                 .put(r(8., 346., 115., 30.), Button::new("Clear routes"))

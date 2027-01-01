@@ -21,10 +21,10 @@ In a new Bitwig project, click **+** on an audio track, find **Harmonic Grid** u
 The plug-in passes stereo audio through unchanged. It has no automatable parameters and does not save the preview in the project.
 
 The separate **Harmonic Grid Notes** CLAP generates native note events. Build
-and check the signed local bundle with `make check-notes-clap`. Its eight
-Performance controls are available through the host. See the
+and check the signed local bundle with `make check-notes-clap`. Performance,
+Walk, Voicing, Renderer and six Source pages are available through the host. See the
 [performance guide](docs/performance.md) for routing, transport and current
-restart limits. The Notes bundle generates no audio.
+preparation limits. The Notes bundle generates no audio.
 
 The embedded editor uses a fixed 1120 × 720 point window. Use the on-screen tabs and canvas zoom controls if the host intercepts keyboard shortcuts. Each device has independent controls that last until the instance is removed or reloaded. Select Voice recipe, change the first voice, close and reopen the editor, then add a second instance to compare.
 

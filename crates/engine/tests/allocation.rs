@@ -43,6 +43,69 @@ unsafe impl GlobalAlloc for Counting {
 static ALLOCATOR: Counting = Counting;
 
 #[test]
+fn live_source_edits_and_owned_exchange_preserve_real_machine_streams() {
+    use harmonic_grid_engine::*;
+    use oxurack_mod_turingmachine::TuringMachine;
+    let mut engine = Engine::prepare(HarmonyConfig::default()).unwrap();
+    let id = SourceId::new(0).unwrap();
+    let other = SourceId::new(1).unwrap();
+    let mut config = default_sources()[0];
+    config.kind = PulseKind::Turing { stage: 0 };
+    engine.configure_source(id, config).unwrap();
+    let mut reference = TuringMachine::with_seed(config.seed);
+    reference.try_set_physical_length(config.length).unwrap();
+    reference.set_inversion_probability(config.q);
+    let mut second = TuringMachine::with_seed(default_sources()[1].seed);
+    let replacement = SourceConfig {
+        seed: 600,
+        ..config
+    };
+    let prepared = PreparedSource::prepare(replacement).unwrap();
+    let mut fresh = TuringMachine::with_seed(600);
+    fresh.try_set_physical_length(config.length).unwrap();
+    fresh.set_inversion_probability(config.q);
+    let mut other_config = default_sources()[1];
+    other_config.kind = PulseKind::Turing { stage: 2 };
+    engine.configure_source(other, other_config).unwrap();
+    second.try_set_physical_length(other_config.length).unwrap();
+    second.set_inversion_probability(other_config.q);
+    COUNTS.with(|c| c.set(Some((0, 0))));
+    for i in 0..100 {
+        if i == 30 {
+            engine
+                .set_source_live(id, PulseKind::Turing { stage: 3 }, 8, 0.75)
+                .unwrap();
+            reference.try_set_physical_length(8).unwrap();
+            reference.set_inversion_probability(0.75);
+            assert!(
+                engine
+                    .set_source_live(id, PulseKind::Turing { stage: 7 }, 8, 0.)
+                    .is_err()
+            );
+        }
+        let _ = engine.tick_next();
+        if i < 50 {
+            assert_eq!(engine.source_output(id), Some(&reference.tick()));
+        } else {
+            assert_eq!(engine.source_output(id), Some(&fresh.tick()));
+        }
+        assert_eq!(engine.source_output(other), Some(&second.tick()));
+        if i == 49 {
+            // Keep the displaced owner alive until the allocation guard ends.
+            break;
+        }
+    }
+    let old = engine.exchange_source(id, prepared);
+    for _ in 0..100 {
+        let _ = engine.tick_next();
+        assert_eq!(engine.source_output(id), Some(&fresh.tick()));
+        assert_eq!(engine.source_output(other), Some(&second.tick()));
+    }
+    assert_eq!(COUNTS.with(|c| c.replace(None).unwrap()), (0, 0));
+    drop(old);
+}
+
+#[test]
 fn prepared_processing_never_allocates_or_frees() {
     let mut engine = Engine::prepare(HarmonyConfig::default()).unwrap();
     let mut ticks = [ClockTick::default(); 32];
