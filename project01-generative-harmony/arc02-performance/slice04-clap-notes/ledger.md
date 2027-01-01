@@ -8,12 +8,12 @@
 | C4 | Root demonstrates an early actual Zebra route in isolated Bitwig before final listening acceptance | open | Root installed verified d2526547 and metadata seen in Bitwig; Mac locked/live playback pending. Actual Notes→actual Zebra offline warmed/cold comparisons recorded in artifacts/root-zebra-offline.md; direct Bitwig/Operator gate remains |
 | C5 | Reproducible prepared handoff supports documented fast/offline limits, independent instances, ordinary checkouts and every existing native/positive workflow | open | Part B refill/retirement/exhaustion/offline timing and capacity tests, clone/native regression receipts and final bundle provenance |
 
+Part B1 backend candidate `d99dcad53f0b8cfe75496e605cf35df36d4f5612` supplies the full hosted settings, prepared worker, bounded snapshot bridge and native proofs. See backend-candidate.md and appended CC evidence. C1/C2 retain Part A acceptance and await CDC review of B1. C3 GUI, C4 actual host trial, and C5 final assembly remain open.
+
 Part A's early C1/C2 contribution is independently accepted by CDC at source
 `d2526547f99224a924e7a5990561addcbc9894cd`. See early-cdc-verification.md,
 early-candidate.md and artifacts/cc-evidence.md for actual normal/RT ABI,
 58-test/four-native regression receipts, signed frozen bundle and root recipe.
 Root installed the matching97b260b7 executable and verified destination signature/hash;
 Mac locked, live Bitwig trial pending. C4 awaits actual root host observations.
-The finite cold64 reserve and editorless parameter subset cannot close C3/C5
-or the whole slice. Full approved Part B remains required while root trials
-the early candidate. Actual musical Operator listening remains slice05/A5.
+B1 backend contribution independently accepted by CDC at d99dcad53f0b8cfe75496e605cf35df36d4f5612: backend-cdc-verification.md records65 tests, all native/actual-debug RT gates, independent invalid-control cleanup consumer and exact-hash actual sibling clones. B2 current packet is cc-prompt-iteration02.md, planned continuation for shared actual GUI, proven Baseview lifetime/input repair and complete native/ordinary assembly. All C1–C5 whole-slice rows stay open pending that assembly and root's actual host observations; no full-slice acceptance or Operator verdict inferred. Root's B1 warmed actual Zebra supplement is appended to artifacts/root-zebra-offline.md. Source/index assigned to original CC only after committed B2 packet.
