@@ -11,3 +11,10 @@ Approved scope, active documentation-only packet cc-prompt.md after native sourc
 | M5 | Reproducible generic product recipe, exact candidate evidence and explicit musical/Operator disposition | open | Final source/docs/candidate and Duncan's verdict pending; no acceptance inferred from root-only listening |
 
 CDC Sol6.1-high owns independent disposition; CC Luna6-high proposed-done alone does not close these rows. Root owns actual host/listening/installation. Local commits only; no audio assets in either repository. No scope dropped or waived while host access is pending.
+
+CC proposes the non-live documentation contribution to M5 at
+cadce22ff5f2109eb27822de7c53eaee7ce2e1b2. The four allowed Markdown
+paths, generic Zebra lesson, exact candidate recipe and live checklist are
+documented in closing-report.md and artifacts/recipe.md. The executable
+source remains at accepted3a558cdf. M1–M5 stay open for independent review
+and actual live/Operator evidence. No host or installation action was taken.

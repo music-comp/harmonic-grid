@@ -1,0 +1,30 @@
+# Slice05 CC documentation proposed-done
+
+Source commit cadce22ff5f2109eb27822de7c53eaee7ce2e1b2 contains only
+README.md, docs/performance.md, docs/harmonic-walk.md and
+docs/zebra-performance.md. Both attribution trailers are contiguous.
+The executable code remains at the accepted
+3a558cdfc14a215ef9d753678b8bd6d80f68f9ca baseline. The source diff and
+links were checked. No code tests were rerun for Markdown-only changes.
+
+The new generic lesson covers local build prerequisites, the normal signed
+Notes bundle, host routing, exact articulated and legato settings, all six
+source defaults, expected timed events and listening cues, independent
+rhythms, fanout and recovery. It distinguishes pending seeds, source
+handoffs, saved configuration, bounded preparation and actual sent gates.
+The existing guides link to the lesson and distinguish the preview from
+the Notes product.
+
+The trial recipe and checklist are in artifacts/recipe.md. Root's actual
+installed Notes to Zebra evidence remains in artifacts/root-zebra-current.md.
+The frozen normal executable is
+d98af78caa295728c3c6fb3b6254a12a5076358c850e3702fd00f57d8d2e17fa.
+The five warm comparisons matched 116/116 events. The installed retest
+matched 34 events. Root's precise PCM comparisons and the cold-start
+negative control remain recorded in the linked receipts.
+
+This is a proposed documentation contribution to M5. M1–M5 remain open
+for the actual Bitwig observations and Operator verdict. Root owns the live
+trial and listening. CDC and the fresh composition reviewer own independent
+disposition. No installation, host control, audio asset or sibling mutation
+was performed by CC.
