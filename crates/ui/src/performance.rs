@@ -25,7 +25,7 @@ pub trait PerformanceModel {
     fn command(&mut self, command: Command, now: f64);
     fn hosted(&self) -> bool;
     fn advance(&mut self, now: f64);
-    fn tempo(&self) -> f64;
+    fn tempo(&self) -> Option<f64>;
     /// Sequence and lost copies from the observational bridge, if hosted.
     fn observation(&self) -> Option<(Option<u64>, u64)> {
         None
@@ -214,8 +214,8 @@ impl PerformanceModel for WalkPatch {
     fn advance(&mut self, now: f64) {
         self.update(now);
     }
-    fn tempo(&self) -> f64 {
-        self.bpm
+    fn tempo(&self) -> Option<f64> {
+        Some(self.bpm)
     }
     fn set_tempo(&mut self, tempo: f64, now: f64) {
         self.bpm = tempo;

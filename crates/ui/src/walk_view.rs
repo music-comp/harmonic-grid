@@ -7,6 +7,7 @@ use crate::{
     widget::View,
 };
 use egui::*;
+use harmonic_grid_engine::Inspection;
 use music_comp_mt::harmony::DiatonicRelation;
 use std::time::Duration;
 
@@ -26,6 +27,86 @@ const SIZES: [Vec2; 5] = [
 ];
 const EXTENT: Vec2 = vec2(960., 540.);
 const MINT: Color32 = Color32::from_rgb(102, 229, 207);
+
+fn seed_readout(snapshot: Option<&Inspection>, requested: u64) -> String {
+    match snapshot {
+        Some(i) => format!("Active seed: {} · next {requested}", i.state.active_seed),
+        None => format!("Active seed: Updating · next {requested}"),
+    }
+}
+
+fn clock_status(snapshot: Option<&Inspection>, hosted: bool) -> &'static str {
+    match snapshot {
+        Some(i) if i.state.preparing => "Preparing",
+        Some(i) if i.state.running => "Running",
+        Some(_) => "Stopped",
+        None if hosted => "Updating",
+        None => "Stopped",
+    }
+}
+
+fn tempo_readout(tempo: Option<f64>, hosted: bool, fresh: bool) -> String {
+    match (
+        tempo.filter(|bpm| bpm.is_finite() && *bpm > 0.),
+        hosted,
+        fresh,
+    ) {
+        (Some(bpm), true, true) => format!("Host {bpm:.0} BPM"),
+        (Some(bpm), false, _) => format!("Tempo {bpm:.0} BPM"),
+        (_, true, false) => "Updating host tempo…".into(),
+        (_, true, true) => "Host tempo unavailable".into(),
+        _ => "Tempo unavailable".into(),
+    }
+}
+
+fn circle_readout(snapshot: Option<&Inspection>) -> Option<(usize, bool)> {
+    let i = snapshot?;
+    Some(match i.harmony.as_ref() {
+        Some(h) => (h.current, true),
+        None => (i.controls.harmony.start, false),
+    })
+}
+
+#[cfg(test)]
+mod readout_tests {
+    use super::*;
+    use crate::walk::WalkPatch;
+
+    #[test]
+    fn hosted_readouts_distinguish_unknown_active_and_prepared() {
+        let mut patch = WalkPatch::default();
+        patch.seed = 99;
+        let mut observed = patch.inspect().unwrap();
+        // The actual local inspection retains active 42 while 99 is pending.
+        assert_eq!(observed.state.active_seed, 42);
+        for absent in [None, None] {
+            // initial open and stale/reopened reader
+            assert_eq!(seed_readout(absent, 99), "Active seed: Updating · next 99");
+            assert_eq!(clock_status(absent, true), "Updating");
+            assert_eq!(tempo_readout(None, true, false), "Updating host tempo…");
+            assert_eq!(circle_readout(absent), None);
+        }
+        assert_eq!(
+            seed_readout(Some(&observed), 99),
+            "Active seed: 42 · next 99"
+        );
+        assert!(circle_readout(Some(&observed)).unwrap().1);
+        observed.state.running = false;
+        observed.harmony = None; // a fresh disarmed host observation
+        assert_eq!(clock_status(Some(&observed), true), "Stopped");
+        assert_eq!(
+            circle_readout(Some(&observed)),
+            Some((observed.controls.harmony.start, false))
+        );
+        assert_eq!(tempo_readout(None, true, true), "Host tempo unavailable");
+        assert_eq!(
+            tempo_readout(Some(f64::NAN), true, true),
+            "Host tempo unavailable"
+        );
+        assert_eq!(tempo_readout(Some(60.), true, true), "Host 60 BPM");
+        assert_eq!(tempo_readout(Some(120.), false, true), "Tempo 120 BPM");
+    }
+}
 
 #[derive(Default)]
 pub(crate) struct WalkLayout {
@@ -155,14 +236,13 @@ impl WalkLayout {
             *rhythm_open = !*rhythm_open;
         }
         let inspection = model.inspect();
-        let member = inspection
+        let member = circle_readout(inspection.as_ref());
+        let pitches: Vec<usize> = inspection
             .as_ref()
-            .and_then(|i| i.harmony.as_ref().map(|h| h.current));
-        let prepared = model.controls().harmony.start;
-        let index = member.unwrap_or(prepared);
-        let pitches: Vec<usize> = inspection.as_ref().map_or_else(Vec::new, |i| {
-            i.classes[index].into_iter().map(usize::from).collect()
-        });
+            .zip(member)
+            .map_or_else(Vec::new, |(i, (index, _))| {
+                i.classes[index].into_iter().map(usize::from).collect()
+            });
         let circle = View {
             p: &p,
             origin: views[4].at(40., -12.),
@@ -172,10 +252,10 @@ impl WalkLayout {
         p.text(
             views[4].at(160., 255.),
             Align2::CENTER_CENTER,
-            if member.is_some() {
-                LABELS[index].to_owned()
-            } else {
-                format!("Prepared {}", LABELS[index])
+            match member {
+                Some((index, true)) => LABELS[index].to_owned(),
+                Some((index, false)) => format!("Prepared {}", LABELS[index]),
+                None => "Updating…".to_owned(),
             },
             FontId::monospace(17. * z),
             INK,
@@ -263,23 +343,16 @@ fn clock_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel, now:
     v.label(
         12.,
         104.,
-        &if m.hosted() && m.tempo() == 0. {
-            "Host tempo unavailable".to_owned()
-        } else {
-            format!(
-                "{} {:.0} BPM",
-                if m.hosted() { "Host" } else { "Tempo" },
-                m.tempo()
-            )
-        },
+        &tempo_readout(m.tempo(), m.hosted(), m.inspect().is_some()),
         13.,
         INK,
     );
     if !m.hosted() {
-        let mut tempo = ((m.tempo() - 40.) / 200.) as f32;
+        let current = m.tempo().expect("local clock has a tempo");
+        let mut tempo = ((current - 40.) / 200.) as f32;
         slider(v, ui, v.rect(18., 116., 204., 20.), "tempo", &mut tempo);
         let bpm = (40. + f64::from(tempo) * 200.).round();
-        if bpm != m.tempo() {
+        if bpm != current {
             m.set_tempo(bpm, now);
         }
     } else {
@@ -299,17 +372,10 @@ fn clock_readout(v: &View<'_>, m: &impl PerformanceModel) {
         12.,
         SOFT,
     );
-    let state = m.inspect();
     v.label(
         12.,
         171.,
-        if state.as_ref().is_some_and(|i| i.state.preparing) {
-            "Preparing"
-        } else if state.as_ref().is_some_and(|i| i.state.running) {
-            "Running"
-        } else {
-            "Stopped"
-        },
+        clock_status(m.inspect().as_ref(), m.hosted()),
         11.,
         SOFT,
     );
@@ -319,7 +385,6 @@ fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {
     let mut c = m.controls();
     let before = c;
     v.label(12., 61., "Seed next restart", 13., SOFT);
-    let old = c.harmony.seed;
     if m.hosted() {
         ui.put(
             v.rect(137., 48., 171., 26.),
@@ -331,11 +396,10 @@ fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {
             DragValue::new(&mut c.harmony.seed),
         );
     }
-    let active = m.inspect().map_or(c.harmony.seed, |i| i.state.active_seed);
     v.label(
         12.,
         83.,
-        &format!("Active seed: {active} · next {}", c.harmony.seed),
+        &seed_readout(m.inspect().as_ref(), c.harmony.seed),
         12.,
         SOFT,
     );
@@ -377,7 +441,6 @@ fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {
     ) {
         c.harmony.lfo = !c.harmony.lfo;
     }
-    let _ = old;
     if c.harmony != before.harmony {
         m.command(Command::Set(before, c), 0.);
     }
@@ -401,10 +464,14 @@ fn machine_readout(v: &View<'_>, m: &impl PerformanceModel) {
         .unwrap_or_else(|| "DAC —   Gate —   Register —".into());
     v.label(12., 243., &read, 13., INK);
     let c = m.controls();
-    let q = last.map_or(if c.harmony.locked { 0. } else { c.harmony.q }, |t| {
-        t.outputs.inversion_probability
-    });
-    v.label(12., 263., &format!("Last effective q {q:.3}"), 12., SOFT);
+    let q = last
+        .map(|t| t.outputs.inversion_probability)
+        .or_else(|| (!m.hosted()).then_some(if c.harmony.locked { 0. } else { c.harmony.q }));
+    let q = q.map_or_else(
+        || "Last effective q —".to_owned(),
+        |q| format!("Last effective q {q:.3}"),
+    );
+    v.label(12., 263., &q, 12., SOFT);
 }
 
 fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {

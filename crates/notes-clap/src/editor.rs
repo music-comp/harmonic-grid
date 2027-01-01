@@ -118,11 +118,10 @@ impl PerformanceModel for Model<'_> {
         ]
     }
     fn advance(&mut self, _: f64) {}
-    fn tempo(&self) -> f64 {
+    fn tempo(&self) -> Option<f64> {
         self.inspection
             .and_then(|i| i.state.host)
             .and_then(|h| h.bpm)
-            .unwrap_or(0.)
     }
     fn command(&mut self, command: PerformanceCommand, _: f64) {
         let mut c = self.params.controls();
@@ -149,6 +148,10 @@ impl PerformanceModel for Model<'_> {
         self.params.apply(&self.context.param_setter(), before, c);
     }
 }
+fn observation_fresh(last_received: Option<f64>, now: f64) -> bool {
+    last_received.is_some_and(|t| now >= t && now - t < 1.)
+}
+
 impl NiceEguiApp for NotesApp {
     fn build(
         &mut self,
@@ -182,7 +185,7 @@ impl NiceEguiApp for NotesApp {
             self.latest = Some(published.inspection);
             self.last_received = Some(now);
         }
-        let fresh = self.last_received.is_some_and(|t| now - t < 1.);
+        let fresh = observation_fresh(self.last_received, now);
         if !fresh {
             self.latest = None;
         }
@@ -270,4 +273,18 @@ fn capture(frame: &mut Frame, path: &std::path::Path) -> Result<(), Box<dyn Erro
     encoder.set_depth(png::BitDepth::Eight);
     encoder.write_header()?.write_image_data(&pixels)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod freshness_tests {
+    use super::observation_fresh;
+
+    #[test]
+    fn opening_and_expired_observations_are_unavailable() {
+        assert!(!observation_fresh(None, 10.));
+        assert!(observation_fresh(Some(10.), 10.5));
+        assert!(!observation_fresh(Some(10.), 11.));
+        assert!(!observation_fresh(None, 12.)); // reopen resets the receipt
+        assert!(observation_fresh(Some(12.), 12.));
+    }
 }
