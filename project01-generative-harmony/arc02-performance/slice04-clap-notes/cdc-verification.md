@@ -1,5 +1,7 @@
 # CDC native acceptance — Slice04
 
+**Subsequent live disposition2027-01-01:** root/user trial01 in actual Bitwig now satisfies C4; all slice04 criteria are met. Installed d98af78c route before Zebra organ/piano, fresh disarmed piano then Arm/play and direct loopback hearing are recorded in ../slice05-musical-acceptance/artifacts/live-bitwig-2027-01-01-trial01.md. Same-piano A/B is separately credited to M2. M3–M5/A5/P2/P3 remain open; initial positive feedback predates A/B, and no live pitch/event-time or snapshot-freshness measurement is inferred. Original native-stage disposition below remains historical, no source change or test rerun.
+
 **Native C1/C2/C3/C5 accepted at3a558cdfc14a215ef9d753678b8bd6d80f68f9ca; C4 remains open for actual Bitwig.** Source/index clean and both trailers verified; original Sol6.1-high CDC independently accepted original Luna6-high CC implementation. Fresh approved Sol-high composition reviewer separately accepts A1–A4 at this exact source; arc cdc-verification.md owns its actual35 affected tests/20 cross-rate cases/native receipts. A5/Duncan musical verdict remain open. No whole-arc/Bitwig claim follows from the technical acceptance.
 
 ## Independent final evidence
