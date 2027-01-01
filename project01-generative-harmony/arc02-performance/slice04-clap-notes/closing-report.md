@@ -1,4 +1,52 @@
-# Slice04 CC proposed close
+# Slice04 CC proposed close — correction03
+
+Current source 3a558cdfc14a215ef9d753678b8bd6d80f68f9ca on
+feat/arc02-performance. The scoped commit has both attribution trailers.
+The prior 55524a23 report below remains as historical evidence.
+
+The hosted display now shows Updating for actual-only fields without a fresh
+inspection. Requested seed remains editable and distinct from active seed.
+Optional host tempo rejects missing/nonfinite values, and the circle uses
+only a fresh actual or genuinely prepared observation. The local clock and
+Step remain unchanged. No audio, worker, transport or musical math changed.
+
+The final make check passed 70 tests, formatting and strict Clippy.
+Both products' native editor cases, app, normal Notes and separate
+true-debug RT Notes targets passed. The first check attempt failed Clippy
+because a test module preceded production items. Moving the test module
+resolved it. The successful run is /private/tmp/hg-correction03-check-retry.log
+and native gates are /private/tmp/hg-correction03-native.log.
+
+Normal worktree executable SHA256 values are
+cfb979cc901c9afaf2cd442906ce2fa73f67423e5abab8f0875e2d270da548f8
+(app), 0e604392e7f48c76f79d9fcf50c32275a300ec75d75b06a816f1851e3837aeec
+(preview), d98af78caa295728c3c6fb3b6254a12a5076358c850e3702fd00f57d8d2e17fa
+(Notes). Separate debug RT Notes SHA256 is
+d3e3cdb3a25e5b2143d9b05fb520b6883c015b49f23977bf24cc363c92207e92.
+All signatures verified. Root should use the normal worktree Notes bundle
+and verify its executable hash before any root-owned host trial.
+
+The ordinary sibling checkout at /private/tmp/hg-b2-ordinary-final now uses
+HG 3a558cdfc14a215ef9d753678b8bd6d80f68f9ca, mt-rs 4fdcd42d and
+Oxurack f1681f49. Locked offline macOS-filtered metadata and signed release
+app/preview/Notes rebuilds passed, with strict signature verification.
+The distinct clone executable hashes are
+63f9a61fa45195e66205e589ac66d43a06ea31b0a1b9d497ec9b7036d5597f34
+(app), a2092558d16681e5af56f144d3cb8bdf1d65f74c6125f7fb6e93d63e17b711c4
+(preview), and a068f1a9f8bebedefab11c3eba7697e1a58ec75110b6ef7caef7667a7f0a3dce
+(Notes). All three source checkouts are clean.
+
+Fresh native captures are artifacts/native-notes-correction03.png and
+artifacts/native-notes-rhythm-correction03.png. They were viewed and show
+the same actual subdivision-eight fixture as the earlier capture. The main
+image is byte-identical to the earlier main. The rhythm frame differs.
+These frames verify fresh rendering, while the new tests cover unavailable,
+fresh active42/pending99 and fresh disarmed/prepared observations.
+
+CDC and fresh Sol acceptance remain pending. C4/A5 actual Bitwig playback
+and Operator listening remain open. No installation or host control occurred.
+
+## Historical return — source 55524a23
 
 Current assignment cc-prompt-iteration02.md completes Part B2 after the
 independently accepted Part B1 d99dcad53f0b8cfe75496e605cf35df36d4f5612.

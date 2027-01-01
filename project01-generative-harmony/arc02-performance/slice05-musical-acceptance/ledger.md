@@ -1,6 +1,6 @@
 # Slice05 acceptance ledger
 
-Approved scope; prepared, not dispatched or accepted. Final slice04 native/editor candidate is still in progress. Root's early actual offline Zebra receipt is supplemental evidence, not direct Bitwig or Operator acceptance.
+Approved scope, active documentation-only packet cc-prompt.md after native source3a558cdf acceptance. Root requested all non-live documentation completed while Mac remains locked. Native/workspace70/GUI/ordinary proofs and root's corrected actual offline Zebra116/116 event comparison are accepted technical evidence, not direct Bitwig or Operator acceptance. All M1–M5 stay open where they require those outstanding observations; docs proposed-done alone does not close them.
 
 | ID | Required behavior | Status | Evidence |
 |---|---|---|---|

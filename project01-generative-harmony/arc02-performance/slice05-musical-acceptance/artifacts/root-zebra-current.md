@@ -1,0 +1,13 @@
+# Root actual Zebra and installation receipt — current native source
+
+Root reported these actual local results; CDC/CC do not claim independent hearing or Bitwig operation. Native source3a558cdfc14a215ef9d753678b8bd6d80f68f9ca corrects only3 presentation files after55524a23. Normal frozen Notes executable d98af78caa295728c3c6fb3b6254a12a5076358c850e3702fd00f57d8d2e17fa, /private/tmp/harmonic-grid-arc02-current-3a558cd/Harmonic Grid Notes.clap. Actual synth com.u-he.Zebra3 CLAP3.0.2, warmed60BPM/48kHz/≤512 route with original five factory-preset takes; user audio assets stay outside repositories.
+
+At55524a23, root's /private/tmp/hg-zebra.XB9yGjhP/verify editor checked all5 warm11-second takes: event counts18+34+18+18+28=**116/116**, matching early. Maximum PCM deviation from early was1 code in16-bit per-channel samples, same stop/silence times; not byte-identical. Source Rust verify.rs/outputs under that temporary folder/editor.
+
+Root repeated current3a558cdf frozen bundle through actual Zebra with verify current, outputs under folder/current:116/116 matching events,≤1 PCM code difference from early, all5 WAVs byte-identical to555's takes. Native musical code/params unchanged by the availability correction; no acoustic Bitwig verdict inferred.
+
+**Installation by root only:**05:43:42 CST2027-01-01 into ~/Library/Audio/Plug-Ins/CLAP/Harmonic Grid Notes.clap. Prior early installed executable verified unchanged first, no open Notes executable/instance; atomic replacement, strict codesign verification, diff-qr exact frozen whole bundle and d98af78c hash verified. Original Harmonic Grid preview remained unchanged. CDC install green followed its independent70 tests/native/editor/RT/view/ordinary checks.
+
+Actual installed Notes→real Zebra piano articulated retest installed.log/installed.wav produced all34 matching events. Root reports installed WAV byte-identical to early attack.wav; versus frozen-current/attack.wav,28 channel samples differ by1 LSB. Preserve these individual comparisons, not a blanket waveform identity claim. Logs and audio remain /private/tmp/hg-zebra.XB9yGjhP, no Git audio.
+
+**Still open:** Bitwig6.1.10 scratch project/60BPM/48kHz/512 and Zebra Positive Organ + Pop Piano2-bright were prepared; only early Notes metadata was observed in Bitwig. No confirmed live Notes playback/editor/ordinary-control use or Duncan's musical verdict while Mac locked. Root explicitly directs ready non-live handoff after docs, with these live/user gates retained. The original cold no-preroll missed-opening-audio control and warm-step recipe remain in slice04 artifacts/root-zebra-offline.md.

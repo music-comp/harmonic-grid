@@ -197,3 +197,30 @@ f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7. Locked offline macOS-filtered
 metadata and make app clap notes-clap passed. All three signatures verified.
 The fresh clone executable hashes are in closing-report.md. The unfiltered
 offline metadata attempt failed on uncached android-activity 0.6.2.
+
+## Correction03 — hosted observation availability
+
+Read cc-prompt-iteration03.md and cdc-verification-iteration01.md.
+Source 3a558cdfc14a215ef9d753678b8bd6d80f68f9ca changes only the UI
+presentation/optional tempo interface and Notes observation freshness helper.
+No audio, worker, transport, RNG or dependency change. Without a fresh
+inspection, active seed, host tempo, running state, effective q and circle
+are unknown. Requested controls remain editable. A fresh disarmed
+inspection supplies the prepared circle and a fresh active inspection
+supplies the actual chord. Invalid/missing host BPM is unavailable.
+
+The new tests exercise the production readout helpers with an actual
+WalkPatch inspection retaining active42/pending99, absent and fresh prepared
+observations, plus the production observation expiry/open helper. The first
+make check attempt failed the items_after_test_module Clippy lint. The test
+module was moved to the end and the retry passed all70 tests. The full native
+editor/RT/app/Notes gate sequence exited0. Logs and executable hashes are in
+closing-report.md. The unchanged audio/worker/cross-rate composition receipts
+remain at555.
+
+The two corrected native captures were inspected and retained under distinct
+names. Main SHA256 757ca3dae3636d0e8d7d0f27f73aa376f684c0d928495dc5671fd37856254133.
+Rhythm SHA256 3516923781211fad7dc89f2fc7abdfb9f88bc8d2845586622870c200954fd770.
+Fresh ordinary exact-SHA local sibling checkout metadata and all three
+signed release products passed. No host operation, installation, sibling
+mutation or independent acceptance is claimed.
