@@ -2,7 +2,7 @@
 
 **Approved v1.0 · active · 2027-01-01**
 
-**Ready handoff:** native3a558cdf/A1–A4 and documentationc10cedd5 accepted, root installed verified Notes d98af78c, actual offline Zebra116/116 proofs retained. Actual Bitwig/Duncan A5 remains open while Mac access is locked. Root directs ready handoff short of those live gates; see ready-handoff.md. No approved scope dropped or full closure inferred.
+**Live update2027-01-01:** native3a558cdf/A1–A4/docsc10 accepted; actual organ/piano C4/M1 and same-piano reattack/legato A/B M2 observed. Modified organ settings separate; no live pitch/timestamp measurement inferred. M3–M5/A5/final verdict remain open; positive user feedback predates A/B. Root paused interventions, no source change/full closure. See slice05 trial01 receipt.
 
 The approved goal is to hear the existing harmonic walk through Zebra on a Bitwig instrument track, with harmonic rhythm, articulation rhythm and all four individual voice rhythms independently patchable. Duncan approved this full draft and its behavior, then authorized all five slices through actual listening/closure using CDC Sol6.1 high and CC Luna6 high. Was: design-only, Arc01 authority ended; that execution hold is now superseded for Arc02 only. Commit this plan before implementation. Governing authority/preflight is in the parent project plan and planning AGENTS.md.
 

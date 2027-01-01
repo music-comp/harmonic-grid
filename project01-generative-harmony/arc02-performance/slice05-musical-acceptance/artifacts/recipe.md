@@ -75,16 +75,18 @@ separately.
 
 ## Remaining live observations
 
-- [ ] Record discovery, device order, disarmed default, Play plus Arm and
-  the opening chord actually heard.
-- [ ] Compare both variants through the same sustained and clear-attack
-  sounds. Record the heard bass wait, upper motion, reattack and adoption,
-  including any missed opening or unexpected tail.
+- [x] Trial01 records actual discovery/pre-Zebra order, fresh piano disarmed
+  default, Arm/play and direct organ/piano hearing. See live-bitwig-2027-01-01-trial01.md.
+  User-modified organ Relation/LFO do not establish the exact default fixture.
+- [ ] Complete the broader sound-choice comparison through sustained and
+  clear-attack sounds. Same-piano Articulation2→0 A/B is observed and credited
+  to M2; organ was heard with user-modified Relation/LFO, with no controlled
+  organ A/B or independent live pitch/timestamp measurement claimed. See trial01.
 - [ ] Change Harmony to 4, Articulation to 5 and each Voice route separately.
   Try fanout, route 0 recovery and the three source kinds through host
   controls. Restore the comparison settings afterward.
-- [ ] Close and reopen the editor during playback. Record continuity,
-  fresh snapshot arrival and current versus target and sent gates.
+- [ ] Window-button off/on continuity observed; floating contents unavailable.
+  Actual current-snapshot freshness/target/gates on reopening still unverified.
 - [ ] Stop, disarm, bypass and restart or seek/loop. Record releases and
   any stuck notes, including a bounded repeated-start check and any
   Preparing state. Unprepared configurations can start later without

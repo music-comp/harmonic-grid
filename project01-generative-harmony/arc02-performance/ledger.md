@@ -1,6 +1,6 @@
 # Arc 02 — Composition criteria
 
-**Current:** A1–A4 independently accepted at corrected3a558cdf by fresh Sol-high review; native70 tests/actual GUI/ordinary assembly accepted. Root installed verified normal d98af78c and repeated actual offline Zebra116/116 event proofs. Source/docs headc10cedd5 changes only4 Markdown files after native acceptance; non-live recipe independently accepted and ready handoff complete. A5/direct Bitwig/Duncan verdict remain open while Mac access is locked. See ready-handoff.md; no full arc close or later authority inferred.
+**Current:** A1–A4/native70/non-live docs remain accepted at code3a558cdf/docsc10cedd5. Trial01 establishes C4/M1 actual Bitwig→Zebra organ/piano and M2 same-piano reattack/legato A/B. Positive user feedback predates A/B; no independent live pitch/timestamp inference. A5/M3–M5 remain open for remaining controls/reopen/lifecycle checks and final verdict. Root paused interventions while Duncan uses the session. See slice05 live receipt; no source change or full arc close.
 
 **Historical backend-stage status, superseded by current rows:**
 
@@ -12,6 +12,6 @@ Approved Arc02 composition contract. Slices01–03 independently accepted at HG 
 | A2 | Target and realised voicing can diverge reproducibly | Exact articulated/legato fixture, real sub8 D3→E3 waiting/GateD3 image, skip/hold/precedence/ownership; fresh independent20 cross-rate/partition cases | done |
 | A3 | Scheduling and note lifetimes survive performance | Fresh Sol native timing/tempo/closed editor/shared keys/strum/seek/loop/stop/bypass/failure/resource proofs and real debug guard; unchanged555 audio code proof carried | done |
 | A4 | The assembled product still supports existing workflows | Corrected3a70 tests/affected35 fresh-context tests, old studies/stereo/app/GUI subclass fixes, own painted None/fresh cases, exact sibling builds/captures; fresh review accepted | done |
-| A5 | Zebra audibly follows the performance in Bitwig | Preserve a reproducible project recipe and observed event trace. Record actual listening and Duncan's musical acceptance separately. A synthetic host pass alone leaves this row open | open |
+| A5 | Zebra audibly follows the performance in Bitwig | Actual organ/piano M1/C4 and same-piano A/B M2 observed; initial “Sounds good!” predates A/B. Remaining M3–M5/final verdict pending, no live pitch/timestamp inference | open |
 
-Current available-composition disposition: A1–A4 accepted by fresh approved Sol-high review at3a558cdf (cdc-verification.md), CDC native acceptance70 tests and actual ordinary bundles recorded in slice04. Root installed normal d98af78c and actual offline Zebra116/116 proofs; non-live documentationc10cedd5 is independently accepted and ready handoff complete while Mac lock blocks direct Bitwig and Duncan verdict. A5 and full arc close remain open. Historical opening paragraph above describes earlier gates; current rows here supersede its pending A1–A4 status.
+Current disposition: A1–A4/native/non-live docs accepted; live route C4/M1 and piano A/B M2 observed. M3–M5/A5 and full arc close remain open for remaining live checks and final verdict. Trial01 remains separately labelled from native/offline proofs and modified organ settings.

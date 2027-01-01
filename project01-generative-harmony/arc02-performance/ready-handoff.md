@@ -1,6 +1,6 @@
 # Arc02 — Ready for live acceptance
 
-Implementation and non-live documentation are complete. Native C1/C2/C3/C5 and fresh A1–A4 are independently accepted. **C4, A5, live M1–M5 and project P2/P3 remain open** for actual Bitwig/Duncan observations while Mac access is locked. Root explicitly requested this ready handoff short of those gates; the arc is not falsely marked closed.
+Implementation/non-live documentation and A1–A4 remain accepted. **Live update2027-01-01:** trial01 demonstrates actual organ/piano route C4/M1 and same-piano reattack/legato A/B M2. **M3–M5, A5 and project P2/P3 remain open.** Duncan's positive feedback preceded A/B; no final acceptance or independent live pitch/timestamp measurement inferred. Root paused interventions while Duncan uses the session. See slice05 live receipt; no source change or whole-arc closure.
 
 ## Exact working locations and revisions
 
@@ -19,7 +19,7 @@ Implementation and non-live documentation are complete. Native C1/C2/C3/C5 and f
 | Protected primary source | main7371718277d13e1b245ebbf9c9e898335be483e5, untouched |
 | Read-only siblings | mt-rs release/0.10.x4fdcd42d8403995258faa91d58588c58fd5420b2, original oth4/ retained; Oxurack mainf1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7 |
 
-No push/merge/PR/publication or later arc was performed. Root alone installed Notes at05:43:42 CST2027-01-01, strict signature/hash and exact frozen-bundle comparison verified; installed original stereo preview unchanged. Source agents installed nothing. Actual new live Bitwig instances have not been confirmed; only early metadata was seen.
+No push/merge/PR/publication or later arc was performed. Root alone installed Notes at05:43:42 CST2027-01-01, strict signature/hash and exact frozen-bundle comparison verified; installed original stereo preview unchanged. Source agents installed nothing. Subsequent trial01 confirms actual live instances before Zebra; the earlier metadata-only limitation is superseded for discovery/basic playback.
 
 ## What is ready
 
@@ -29,8 +29,8 @@ At native3a,70 workspace tests/fmt/strict Clippy pass, both products' normal/reg
 
 Root actual offline Zebra proof: five warm takes116/116 matching events, current-vs555 five WAVs identical,≤1 PCM code from early; installed articulated retest34 matching events, its exact waveform comparison recorded separately. Original cold no-preroll missed opening acoustic audio despite correct notes; warm recipe retained. See slice05 artifacts/root-zebra-current.md and slice04 artifacts/root-zebra-offline.md. User WAVs remain under Documents/ChatGPT/Bitwig 2/Harmonic Grid - Arc 02 and temporary actual-synth host outputs, outside Git. This is actual-synth evidence, not actual Bitwig/Operator acceptance.
 
-## Resume when live access returns
+## Remaining live acceptance
 
 Use the prepared isolated Bitwig6.1.10 project,48kHz/512/60BPM/4-4 and actual Zebra3.0.2. Rescan/confirm current Notes if needed, instantiate before Zebra, verify disarmed default then Play+Arm. Compare default1/2/3/0/0/0 articulated versus1/0/3/0/0/0 legato with default bank and seed42/length16/q.5/LFOoff/OneClassApart/Dm7/Close/C3–C5. Let presets settle stopped; use sustained and clear-attack sound choices independently from the two rhythm variants. Confirm opening, upper move at2s, articulation2.25s and bass2.5s; record actual heard result/settings.
 
-Exercise harmony/articulation/each voice separately through ordinary host controls, fanout/default recovery and source kinds. Close/reopen during playback, observe fresh actual state, test stop/disarm/bypass/restart/seek or loop and bounded preparation without hanging notes. Record actual Bitwig lifecycle behavior and Duncan's explicit musical verdict. Follow slice05 recipe checkbox rows and retain any discrepancy before same-CC bounded remediation. Only those actual receipts can close C4/A5/M1–M5 and the separate project Operator gate; do not infer closure from this ready state.
+Basic route and same-piano A/B are now observed. Preserve modified organ settings separately. Remaining work is independent rhythms/fanout/recovery, actual snapshot contents/freshness on reopen, bypass/seek/loop/bounded preparation and final musical verdict. Window-button-toggle continuity and repeated stops/decays are partial live evidence. Final session state stopped1.1.1/piano Solo/Arm On/Articulation2; root paused interventions. No further trial authorized by this planning-only update.
