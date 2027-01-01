@@ -11,7 +11,7 @@ fn main() -> eframe::Result {
     let mut args = std::env::args_os().skip(1);
     let mut preview = None;
     let mut fullscreen = true;
-    let mut study = Study::Recipe;
+    let mut study = Study::Walk;
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--preview") => preview = args.next(),
@@ -22,8 +22,9 @@ fn main() -> eframe::Result {
                     Some("neighbours") => Study::Neighbours,
                     Some("rhythm") => Study::Rhythm,
                     Some("palette") => Study::Palette,
+                    Some("walk") => Study::Walk,
                     _ => {
-                        eprintln!("Choose --study recipe, neighbours, rhythm or palette");
+                        eprintln!("Choose --study recipe, neighbours, rhythm, palette or walk");
                         std::process::exit(2);
                     }
                 }

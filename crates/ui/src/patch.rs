@@ -246,7 +246,7 @@ impl Patch {
                 format!("{} / {}", self.rhythm.pulses, self.rhythm.steps),
                 "Rhythm circle",
             ),
-            Study::Palette => unreachable!("palette has its own canvas"),
+            Study::Palette | Study::Walk => unreachable!("study has its own canvas"),
         };
         let source = src.panel(ui, SOURCE, title, &detail);
         let target = dst.panel(ui, OUTPUT, out, "");
@@ -260,7 +260,7 @@ impl Patch {
                 dst.pitch_circle(&self.neighbours.notes(), palette);
             }
             Study::Rhythm => self.pattern(ui, &src, &dst),
-            Study::Palette => unreachable!(),
+            Study::Palette | Study::Walk => unreachable!(),
         }
         for port in [a, b] {
             p.circle_filled(port, 9. * z, PAPER);
@@ -296,7 +296,7 @@ impl Patch {
 }
 
 impl View<'_> {
-    fn panel(&self, ui: &mut Ui, size: Vec2, title: &str, detail: &str) -> Response {
+    pub(crate) fn panel(&self, ui: &mut Ui, size: Vec2, title: &str, detail: &str) -> Response {
         let p = self.p;
         let z = self.z;
         let body = Rect::from_min_size(self.origin, size * z);
@@ -351,7 +351,7 @@ impl View<'_> {
         handle
     }
 
-    fn text(&self, at: Pos2, text: &str, colour: Color32) {
+    pub(crate) fn text(&self, at: Pos2, text: &str, colour: Color32) {
         self.p.text(
             at,
             Align2::CENTER_CENTER,
@@ -361,7 +361,14 @@ impl View<'_> {
         );
     }
 
-    fn button(&self, ui: &mut Ui, rect: Rect, name: &str, selected: bool, enabled: bool) -> bool {
+    pub(crate) fn button(
+        &self,
+        ui: &mut Ui,
+        rect: Rect,
+        name: &str,
+        selected: bool,
+        enabled: bool,
+    ) -> bool {
         let response = ui.interact(
             rect,
             ui.id().with(name),
@@ -437,7 +444,7 @@ impl View<'_> {
         }
     }
 
-    fn circle(&self, count: usize, active: &[usize], palette: Option<Palette>) {
+    pub(crate) fn circle(&self, count: usize, active: &[usize], palette: Option<Palette>) {
         let z = self.z;
         let p = self.p;
         let c = self.at(120., 150.);

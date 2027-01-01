@@ -5,15 +5,22 @@ pub const NAMES: [&str; 12] = [
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Study {
-    #[default]
     Recipe,
     Neighbours,
     Rhythm,
     Palette,
+    #[default]
+    Walk,
 }
 
 impl Study {
-    pub const ALL: [Self; 4] = [Self::Recipe, Self::Neighbours, Self::Rhythm, Self::Palette];
+    pub const ALL: [Self; 5] = [
+        Self::Recipe,
+        Self::Neighbours,
+        Self::Rhythm,
+        Self::Palette,
+        Self::Walk,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {
@@ -21,6 +28,7 @@ impl Study {
             Self::Neighbours => "Neighbours",
             Self::Rhythm => "Rhythm",
             Self::Palette => "Palette",
+            Self::Walk => "Walk",
         }
     }
 }

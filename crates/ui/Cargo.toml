@@ -7,3 +7,5 @@ publish = false
 
 [dependencies]
 egui.workspace = true
+music-comp-mt.workspace = true
+oxurack-mod-turingmachine.workspace = true

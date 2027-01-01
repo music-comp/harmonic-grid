@@ -9,7 +9,11 @@ struct Session {
 
 impl Session {
     fn frame(&mut self, events: Vec<Event>) -> FullOutput {
+        self.frame_at(events, self.ctx.input(|i| i.time) + 1. / 60.)
+    }
+    fn frame_at(&mut self, events: Vec<Event>, time: f64) -> FullOutput {
         let input = RawInput {
+            time: Some(time),
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1120., 720.))),
             events,
             ..Default::default()
@@ -91,8 +95,9 @@ fn embedded_instances_keep_separate_edits_and_leave_fullscreen_to_host() {
     };
     let mut a = embedded();
     let mut b = embedded();
+    a.grid.select_study(Study::Recipe);
     a.click(pos2(504., 485.));
-    b.click(pos2(625., 27.));
+    b.click(pos2(568., 27.));
     assert!(a.grid.patch.sharp && !b.grid.patch.sharp);
     assert!(a.grid.study == Study::Recipe && b.grid.study == Study::Rhythm);
     let output = a.frame(vec![Event::Key {
@@ -113,6 +118,7 @@ fn embedded_instances_keep_separate_edits_and_leave_fullscreen_to_host() {
 #[test]
 fn changing_recipe_and_switching_studies_retains_controls() {
     let mut app = Session::default();
+    app.grid.select_study(Study::Recipe);
     app.click(pos2(504., 485.));
     assert!(app.grid.patch.sharp);
     let classes = |app: &Session| {
@@ -124,9 +130,9 @@ fn changing_recipe_and_switching_studies_retains_controls() {
     assert_eq!(classes(&app), [1, 5, 8, 0]);
     app.click(pos2(486., 298.));
     assert_eq!(classes(&app), [1, 5, 7, 11]);
-    app.click(pos2(702., 27.));
+    app.click(pos2(635., 27.));
     assert!(app.grid.study == Study::Palette);
-    app.click(pos2(430., 27.));
+    app.click(pos2(387., 27.));
     assert!(app.grid.study == Study::Recipe);
     assert_eq!(classes(&app), [1, 5, 7, 11]);
 }
@@ -134,7 +140,7 @@ fn changing_recipe_and_switching_studies_retains_controls() {
 #[test]
 fn neighbours_filter_rejects_out_of_catalogue_moves() {
     let mut app = Session::default();
-    app.click(pos2(530., 27.));
+    app.click(pos2(483., 27.));
     assert!(app.grid.study == Study::Neighbours);
     app.click(pos2(478., 339.));
     assert_eq!(app.grid.patch.neighbours.movement, Some((0, 1)));
@@ -153,7 +159,7 @@ fn neighbours_filter_rejects_out_of_catalogue_moves() {
 #[test]
 fn rhythm_buttons_wrap_and_retain_pulses() {
     let mut app = Session::default();
-    app.click(pos2(625., 27.));
+    app.click(pos2(568., 27.));
     assert!(app.grid.study == Study::Rhythm);
     assert_eq!(app.grid.patch.rhythm.hits(), [0, 4, 7, 10, 13]);
     app.click(pos2(439., 488.));
@@ -169,6 +175,7 @@ fn rhythm_buttons_wrap_and_retain_pulses() {
 #[test]
 fn grips_move_separately_and_centre_as_a_pair() {
     let mut app = Session::default();
+    app.grid.select_study(Study::Recipe);
     app.drag(pos2(275., 248.), pos2(245., 270.));
     assert_eq!(app.grid.canvas.block, vec2(-32., 16.));
     assert_eq!(app.grid.patch.output_offset, Vec2::ZERO);
@@ -180,4 +187,98 @@ fn grips_move_separately_and_centre_as_a_pair() {
     app.click(pos2(984., 27.));
     app.drag(pos2(230., 244.), pos2(249., 280.));
     assert_eq!(app.grid.canvas.block, vec2(-16., 48.));
+}
+
+#[test]
+fn walk_controls_trace_and_circle_follow_real_pointer() {
+    let mut app = Session::default();
+    assert!(app.grid.study == Study::Walk);
+    for expected in [3, 5, 3, 3] {
+        app.click(pos2(197., 167.));
+        assert_eq!(app.grid.walk.walk.current_index(), expected);
+    }
+    assert_eq!(app.grid.walk.walk.indices(), [1, 3, 5, 3, 3]);
+    assert_eq!(app.grid.walk.trace[3].reason, crate::walk::Reason::GateHold);
+    app.click(pos2(272., 167.));
+    assert!(app.grid.walk.trace.is_empty());
+    app.click(pos2(574., 226.)); // length 8
+    assert_eq!(app.grid.walk.length, 8);
+    app.click(pos2(424., 312.)); // lock
+    assert!(app.grid.walk.locked);
+    app.click(pos2(560., 312.)); // LFO
+    assert!(app.grid.walk.lfo && app.grid.walk.effective_q() == 0.);
+    app.click(pos2(510., 281.)); // base q slider
+    assert!(app.grid.walk.q > 0.4 && app.grid.walk.q < 0.6);
+    app.click(pos2(868., 165.)); // Semitone
+    assert_eq!(app.grid.walk.relation, crate::walk::RELATIONS[1]);
+    app.click(pos2(752., 220.)); // C start
+    assert_eq!(app.grid.walk.start, 0);
+    app.click(pos2(197., 167.));
+    assert_eq!(
+        app.grid.walk.trace[0].reason,
+        crate::walk::Reason::NoChoices
+    );
+    app.click(pos2(125., 167.)); // start
+    assert!(app.grid.walk.running);
+    app.click(pos2(125., 167.)); // stop
+    assert!(!app.grid.walk.running);
+}
+
+#[test]
+fn walk_tab_keyboard_layout_and_embedded_instances_are_independent() {
+    let mut a = Session {
+        grid: Grid::embedded(),
+        ..Session::default()
+    };
+    let b = Grid::embedded();
+    a.drag(pos2(130., 122.), pos2(162., 138.));
+    a.click(pos2(197. + 32., 167. + 16.));
+    assert_eq!(a.grid.walk.trace.len(), 1);
+    assert!(b.walk.trace.is_empty());
+    a.click(pos2(157., 183.)); // moved start
+    assert!(a.grid.walk.running);
+    a.click(pos2(387., 27.));
+    assert!(a.grid.study == Study::Recipe && !a.grid.walk.running);
+    a.frame(vec![Event::Key {
+        key: Key::Num5,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }]);
+    assert!(a.grid.study == Study::Walk);
+    assert_eq!(a.grid.walk.trace.len(), 1);
+    let out = a.frame(vec![Event::Key {
+        key: Key::F,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }]);
+    assert!(
+        !out.viewport_output[&ViewportId::ROOT]
+            .commands
+            .iter()
+            .any(|c| matches!(c, ViewportCommand::Fullscreen(_)))
+    );
+}
+
+#[test]
+fn automatic_frame_draws_new_machine_and_walk_readouts_together() {
+    let mut app = Session::default();
+    app.grid.walk.start(0.);
+    app.frame_at(vec![], 10.);
+    let output = app.frame_at(vec![], 10.125);
+    assert_eq!(app.grid.walk.walk.current_index(), 3);
+    let labels: Vec<_> = output
+        .shapes
+        .iter()
+        .filter_map(|shape| match &shape.shape {
+            Shape::Text(t) => Some(t.galley.job.text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(labels.iter().any(|s| s.contains("DAC 063")));
+    assert!(labels.iter().any(|s| s.contains("Now  Fmaj7 [3]")));
+    assert!(labels.contains(&"Fmaj7"));
 }

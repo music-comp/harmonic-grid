@@ -6,7 +6,11 @@ A visual, modular environment for exploring musical systems through mathematical
 
 ## Native mock-up
 
-The standalone app and CLAP plug-in share the same interactive Rust studies in `crates/ui`. Each cable shows a fixed connection between a source and its display. The examples run locally without MIDI, note generation or a connection to `mt-rs`.
+The standalone app and CLAP plug-in share the same interactive Rust studies in `crates/ui`. Cables show connections between modules. The studies run locally without MIDI or audio generation.
+The default Walk study connects a visual clock, the Oxurack Turing Machine,
+and an mt-rs harmonic walk to a live pitch circle. It produces silent visual
+values. Build with the local sibling checkouts described in the
+[harmonic walk guide](docs/harmonic-walk.md).
 
 ## Try it in Bitwig on macOS
 
@@ -16,12 +20,14 @@ In a new Bitwig project, click **+** on an audio track, find **Harmonic Grid** u
 
 The plug-in passes stereo audio through unchanged. It has no automatable parameters and does not save the preview in the project.
 
-The embedded editor uses a fixed 1120 × 720 point window. Use the on-screen tabs and canvas zoom controls if the host intercepts keyboard shortcuts. Each device has independent controls that last until the instance is removed or reloaded. Try changing the first voice, closing the editor and reopening it, then adding a second instance to compare.
+The embedded editor uses a fixed 1120 × 720 point window. Use the on-screen tabs and canvas zoom controls if the host intercepts keyboard shortcuts. Each device has independent controls that last until the instance is removed or reloaded. Select Voice recipe, change the first voice, close and reopen the editor, then add a second instance to compare.
 
 ## Standalone app
 
 On macOS with Rust and the Command Line Tools installed, run `make app` and open **target/Harmonic Grid.app**. The build is signed locally for development. Use `cargo run --locked -- --windowed` for a quick windowed build or `make check` for formatting, Clippy and tests.
 
+For the generative patch, run `cargo run --locked -- --study walk --windowed`.
+Click **Step** four times to follow the seeded trace. See the [walk guide](docs/harmonic-walk.md) for setup and controls.
 Press **F** to toggle full screen or **Esc** to return to a window. These controls are exclusive to the standalone app.
 
 ## Shared controls
@@ -31,11 +37,12 @@ Choose a study in the toolbar or press its number.
 1. **Voice recipe** starts with two fifths. Change C4 to C#4 and watch G4 follow it while E4 and B4 stay put. Try the same edit with the thirds chain. The extra outlines mark independent voices.
 2. **Neighbours** starts on Dm7. Move one voice by a semitone, then compare the eight example moves with the single move available among seventh chords in C major. **Hold Dm7** restores the original.
 3. **Rhythm** distributes pulses across 4–20 steps. Rotate the pattern and compare the strip with the circle. The numbers underneath give the distances between successive hits, including the wrap back to the first. Above eight pulses the display switches to a count.
-4. **Palette** opens the original pitch-circle editor. Its colour settings carry over to the two pitch studies.
+4. **Palette** opens the original pitch-circle editor. Its colour settings carry over to the pitch studies.
+5. **Walk** runs the seeded visual patch. Changing the relation or start resets the session. **Restart** applies an edited seed.
 
 Drag the paper to pan and scroll to zoom around the pointer. Click the percentage for actual size and the target icon or **Home** to centre the view.
 
-Drag either dotted header to move its module in 16-point increments. Each 80-point square has five subdivisions on each axis. At 100% the three studies share a 288 × 288 source and a 240 × 288 display. Switching studies keeps the layout so you can compare them in place.
+Drag dotted headers to move modules in 16-point increments. Each 80-point square has five subdivisions on each axis. The first three studies share a 288 × 288 source and a 240 × 288 display. Walk has its own layout. Switching studies retains their controls.
 
 ## Palette
 
@@ -56,4 +63,4 @@ The starting palette uses OKLCH lightness 79%, chroma 0.160 and a first hue of 1
 
 At the default surface colours the opaque module border measures 3.41:1 against the major grid line and 3.78:1 against the panel. Secondary text measures 7.16:1 on the header. These are calculated sRGB pairs. The tests also sample accent colours across the slider ranges. They do not establish accessibility for every rendered state or display.
 
-Capture the app's own canvas to a new file with `cargo run --locked -- --study recipe --preview example.png --windowed`. Choose `recipe`, `neighbours`, `rhythm` or `palette`. Omit `--windowed` to capture at full-screen size.
+Capture the app's own canvas to a new file with `cargo run --locked -- --study walk --preview example.png --windowed`. Choose `recipe`, `neighbours`, `rhythm`, `palette` or `walk`. Omit `--windowed` to capture at full-screen size.

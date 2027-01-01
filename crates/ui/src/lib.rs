@@ -4,6 +4,8 @@ mod colour;
 mod interactions;
 mod patch;
 mod studies;
+mod walk;
+mod walk_view;
 mod widget;
 
 use canvas::{Canvas, SIZE};
@@ -18,6 +20,9 @@ pub struct Grid {
     canvas: Canvas,
     other_canvas: Canvas,
     patch: patch::Patch,
+    walk: walk::WalkPatch,
+    walk_layout: walk_view::WalkLayout,
+    walk_canvas: Canvas,
     study: Study,
     module: PitchCircle,
 }
@@ -79,6 +84,23 @@ impl Grid {
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
     }
 
+    fn select_study(&mut self, study: Study) {
+        if study == self.study {
+            return;
+        }
+        if self.study == Study::Walk {
+            self.walk.stop();
+            std::mem::swap(&mut self.canvas, &mut self.walk_canvas);
+        }
+        if study == Study::Palette || self.study == Study::Palette {
+            std::mem::swap(&mut self.canvas, &mut self.other_canvas);
+        }
+        if study == Study::Walk {
+            std::mem::swap(&mut self.canvas, &mut self.walk_canvas);
+        }
+        self.study = study;
+    }
+
     fn toolbar(&mut self, ui: &mut Ui) {
         let p = ui.painter().clone();
         let rect = ui.max_rect();
@@ -105,15 +127,16 @@ impl Grid {
                 INK,
             );
         }
-        let start = (rect.center().x - 181.).min(rect.right() - 625.);
-        let switcher = Rect::from_min_size(pos2(start, y - 17.), vec2(362., 34.));
+        let start = (rect.center().x - 221.).min(rect.right() - 625.).max(44.);
+        let switcher = Rect::from_min_size(pos2(start, y - 17.), vec2(392., 34.));
         p.rect_filled(switcher, 8., PAPER);
         let mut x = start + 3.;
-        for ((study, width), key) in Study::ALL.into_iter().zip([98., 104., 77., 71.]).zip([
+        for ((study, width), key) in Study::ALL.into_iter().zip([90., 98., 68., 62., 62.]).zip([
             Key::Num1,
             Key::Num2,
             Key::Num3,
             Key::Num4,
+            Key::Num5,
         ]) {
             let tab = Rect::from_min_size(pos2(x, y - 14.), vec2(width, 28.));
             x += width + 2.;
@@ -123,10 +146,7 @@ impl Grid {
             if (hit.clicked() || ui.input(|i| i.modifiers.is_none() && i.key_pressed(key)))
                 && study != self.study
             {
-                if study == Study::Palette || self.study == Study::Palette {
-                    std::mem::swap(&mut self.canvas, &mut self.other_canvas);
-                }
-                self.study = study;
+                self.select_study(study);
                 ui.ctx().request_repaint();
             }
             if self.study == study || hit.hovered() || hit.has_focus() {
@@ -187,7 +207,9 @@ impl Grid {
             );
         }
         if centre || ui.input(|i| i.key_pressed(Key::Home)) {
-            if self.study == Study::Palette {
+            if self.study == Study::Walk {
+                self.walk_layout.centre(&mut self.canvas);
+            } else if self.study == Study::Palette {
                 self.canvas.centre();
             } else {
                 self.patch.centre(&mut self.canvas);
@@ -211,6 +233,11 @@ impl Grid {
                 self.canvas
                     .zoom_at(mouse - area.center(), self.canvas.zoom * scale);
             }
+        }
+        if self.study == Study::Walk {
+            self.walk_layout
+                .draw(&mut self.walk, ui, &mut self.canvas, self.module.palette);
+            return;
         }
         if self.study != Study::Palette {
             self.patch
@@ -251,7 +278,7 @@ impl Grid {
                 let message=if ui.max_rect().width()>760. && self.study == Study::Palette {
                     "Drag canvas to pan     /     Scroll to zoom     /     Drag module header to snap     /     Click pitches to toggle"
                 } else if ui.max_rect().width()>760. {
-                    "Drag canvas to pan     /     Scroll to zoom     /     Drag either header to snap     /     1–4 switch studies"
+                    "Drag canvas to pan     /     Scroll to zoom     /     Drag headers to snap     /     1–5 switch studies"
                 } else {
                     "Drag to pan    /    Scroll to zoom    /    Drag header to snap"
                 };
