@@ -1,5 +1,8 @@
-//! Controls and bounded event observations for the silent renderer preview.
-use crate::{colour::*, walk::WalkPatch};
+//! Shared renderer controls and accepted event observations.
+use crate::{
+    colour::*,
+    performance::{Command, PerformanceModel},
+};
 use egui::*;
 use harmonic_grid_engine::{Duration as GateDuration, RenderStatus};
 
@@ -11,14 +14,14 @@ pub(crate) struct RendererView {
     pub area: Option<Rect>,
 }
 impl RendererView {
-    pub fn show(&mut self, ctx: &Context, patch: &mut WalkPatch) {
+    pub fn show(&mut self, ctx: &Context, patch: &mut impl PerformanceModel) {
         if !self.open {
             self.placement_frames = 0;
             return;
         }
         let mut open = self.open;
         let pos = ctx.content_rect().right_top() + vec2(-435., 18.);
-        let window = Window::new("Note renderer · silent preview")
+        let window = Window::new("Note renderer")
             .id(Id::new("note renderer"))
             .open(&mut open)
             .default_pos(pos)
@@ -50,101 +53,88 @@ impl RendererView {
                     c,
                 );
             };
-            let state = patch.renderer.snapshot();
-            label(
-                8.,
-                12.,
-                &format!(
-                    "Preview {:?} · sample {} · 48 kHz",
-                    state.status,
-                    patch.preview_time().map_or("—".into(), |n| n.to_string())
+            let inspection = patch.inspect();
+            let status = inspection.as_ref().map(|i| i.render.status);
+            label(8., 12., &format!("Accepted gates · {:?}", status), INK);
+            for (x, w, name, command) in [
+                (
+                    8.,
+                    100.,
+                    if patch.hosted() { "Arm" } else { "Start" },
+                    Command::Start,
                 ),
-                INK,
-            );
-            if ui
-                .put(r(8., 28., 100., 27.), Button::new("Start"))
-                .clicked()
-            {
-                patch.start(ui.input(|i| i.time));
+                (
+                    114.,
+                    85.,
+                    if patch.hosted() { "Disarm" } else { "Stop" },
+                    Command::Stop,
+                ),
+                (205., 85., "Panic", Command::Panic),
+                (296., 104., "Recover", Command::Recover),
+            ] {
+                if ui.put(r(x, 28., w, 27.), Button::new(name)).clicked() {
+                    patch.command(command, ui.input(|i| i.time));
+                }
             }
-            if ui
-                .put(r(114., 28., 85., 27.), Button::new("Stop"))
-                .clicked()
-            {
-                patch.stop();
-            }
-            if ui
-                .put(r(205., 28., 85., 27.), Button::new("Panic"))
-                .clicked()
-            {
-                patch.panic();
-            }
-            if ui
-                .put(r(296., 28., 104., 27.), Button::new("Recover"))
-                .clicked()
-            {
-                patch.recover_renderer();
-            }
-            let mut config = patch.renderer.config();
+            let mut c = patch.controls();
+            let before = c;
             label(8., 78., "Channel", SOFT);
-            let mut channel = config.channel + 1;
+            let mut channel = c.render.channel + 1;
             ui.put(
                 r(72., 65., 72., 26.),
                 DragValue::new(&mut channel).range(1..=16),
             );
-            config.channel = channel - 1;
+            c.render.channel = channel.saturating_sub(1);
             label(180., 78., "Velocity", SOFT);
             ui.put(
                 r(248., 65., 100., 26.),
-                DragValue::new(&mut config.velocity).range(1..=127),
+                DragValue::new(&mut c.render.velocity).range(1..=127),
             );
-            let mut sustain = config.duration == GateDuration::Sustain;
+            let mut sustain = c.render.duration == GateDuration::Sustain;
             ui.put(
                 r(8., 102., 120., 27.),
                 Checkbox::new(&mut sustain, "Sustain"),
             );
-            let mut ms = match config.duration {
-                GateDuration::Sustain => 250,
-                GateDuration::Millis(n) => n,
-            };
             label(145., 116., "Duration ms", SOFT);
             ui.put(
                 r(240., 102., 108., 27.),
-                DragValue::new(&mut ms).range(1..=10000),
+                DragValue::new(&mut c.duration_ms).range(1..=10000),
             );
-            config.duration = if sustain {
+            c.render.duration = if sustain {
                 GateDuration::Sustain
             } else {
-                GateDuration::Millis(ms)
+                GateDuration::Millis(c.duration_ms)
             };
             ui.put(
                 r(8., 139., 190., 27.),
-                Checkbox::new(&mut config.retrigger, "Retrigger voice"),
+                Checkbox::new(&mut c.render.retrigger, "Retrigger voice"),
             );
             label(8., 186., "Detached ms", SOFT);
             ui.put(
                 r(105., 173., 76., 26.),
-                DragValue::new(&mut config.detached_ms).range(0..=250),
+                DragValue::new(&mut c.render.detached_ms).range(0..=250),
             );
             label(210., 186., "Strum ms", SOFT);
             ui.put(
                 r(286., 173., 80., 26.),
-                DragValue::new(&mut config.strum_ms).range(0..=250),
+                DragValue::new(&mut c.render.strum_ms).range(0..=250),
             );
-            if config != patch.renderer.config() {
-                patch.configure_renderer(config);
+            let old = before;
+            if c.render != old.render || c.duration_ms != old.duration_ms {
+                patch.command(Command::Set(before, c), 0.);
             }
-            label(8., 215., "Rendered preview events · newest first", INK);
-            let log = &patch.events;
-            label(
-                8.,
-                236.,
-                &format!("Accepted {} · overwritten {}", log.total(), log.dropped()),
-                SOFT,
-            );
-            let retained = log.total().min(64) as usize;
-            for row in 0..retained.min(7) {
-                if let Some(e) = log.get(retained - 1 - row) {
+            label(8., 215., "Accepted events · newest first", INK);
+            if let Some(i) = inspection {
+                label(
+                    8.,
+                    236.,
+                    &format!(
+                        "Accepted {} · overwritten {}",
+                        i.event_total, i.event_dropped
+                    ),
+                    SOFT,
+                );
+                for (row, e) in i.events.into_iter().flatten().take(7).enumerate() {
                     label(
                         8.,
                         258. + row as f32 * 20.,
@@ -159,14 +149,16 @@ impl RendererView {
                         INK,
                     );
                 }
-            }
-            if state.status == RenderStatus::Fault || patch.render_error.is_some() {
-                label(
-                    8.,
-                    402.,
-                    &format!("Renderer error {:?}", patch.render_error),
-                    Color32::from_rgb(255, 207, 101),
-                );
+                if status == Some(RenderStatus::Fault) || i.state.blocked {
+                    label(
+                        8.,
+                        402.,
+                        &format!("Fault {:?}", i.state.fault),
+                        Color32::YELLOW,
+                    );
+                }
+            } else {
+                label(8., 236., "Updating performance…", SOFT);
             }
         });
         self.open = open;

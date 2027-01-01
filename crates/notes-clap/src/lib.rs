@@ -1,6 +1,7 @@
 //! Harmonic Grid Notes, a native CLAP note generator.
 pub mod bridge;
 pub mod controller;
+mod editor;
 pub mod factory;
 pub mod params;
 use bridge::{Publisher, Reader};
@@ -17,7 +18,6 @@ struct Notes {
     params: Arc<NotesParams>,
     controller: Option<Controller>,
     publisher: Publisher,
-    #[allow(dead_code)]
     reader: Reader,
 }
 impl Default for Notes {
@@ -42,9 +42,12 @@ impl Plugin for Notes {
     const SAMPLE_ACCURATE_AUTOMATION: bool = true;
     type SysExMessage = ();
     type BackgroundTask = ();
-    type Editor = ();
+    type Editor = editor::FixedEditor;
     fn params(&self) -> Arc<dyn Params> {
         self.params.clone()
+    }
+    fn editor(&mut self, _: AsyncExecutor<Self>) -> Option<Self::Editor> {
+        editor::create(self.params.clone(), self.reader.clone())
     }
     fn activate(
         &mut self,

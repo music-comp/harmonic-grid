@@ -1,10 +1,11 @@
 //! Registered target and stable-lane monitor in the rhythm patch.
 use crate::{
     colour::*,
-    walk::{LABELS, WalkPatch},
+    performance::{Command, PerformanceModel},
+    walk::LABELS,
 };
 use egui::*;
-use harmonic_grid_engine::{Register, VoicingMode};
+use harmonic_grid_engine::VoicingMode;
 
 fn pitch(key: u8) -> String {
     const NAMES: [&str; 12] = [
@@ -17,7 +18,12 @@ fn pitch(key: u8) -> String {
     )
 }
 
-pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_open: &mut bool) {
+pub(crate) fn draw(
+    ui: &mut Ui,
+    origin: Pos2,
+    patch: &mut impl PerformanceModel,
+    renderer_open: &mut bool,
+) {
     let r = |x, y, w, h| Rect::from_min_size(origin + vec2(x, y), vec2(w, h));
     let p = ui.painter().clone();
     let label = |x, y, s: &str, colour| {
@@ -33,18 +39,27 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
         [origin + vec2(8., 1.), origin + vec2(612., 1.)],
         Stroke::new(1., BORDER),
     );
-    let state = patch.voices.snapshot();
-    label(
-        8.,
-        16.,
-        &format!(
-            "Voices · current > target · {} [{}] · subdivision {}",
-            LABELS[state.member],
-            state.member,
-            state.subdivision.map_or("—".into(), |n| n.to_string())
-        ),
-        INK,
-    );
+    let inspection = patch.inspect();
+    let controls = patch.controls();
+    let heading = inspection
+        .as_ref()
+        .map_or("Updating performance…".to_owned(), |i| {
+            let state = i.voices;
+            format!(
+                "{} · current > target · {} [{}] · subdivision {}",
+                if i.harmony.is_none() {
+                    "Prepared voices"
+                } else if !i.state.running {
+                    "Last voices"
+                } else {
+                    "Voices"
+                },
+                LABELS[state.member],
+                state.member,
+                state.subdivision.map_or("—".into(), |n| n.to_string())
+            )
+        });
+    label(8., 16., &heading, INK);
     for (i, (name, mode)) in [
         ("Root position", VoicingMode::RootPosition),
         ("Close", VoicingMode::Close),
@@ -56,11 +71,14 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
         if ui
             .put(
                 r(8. + i as f32 * 105., 29., 100., 25.),
-                Button::new(name).selected(state.mode == mode),
+                Button::new(name).selected(controls.mode == mode),
             )
             .clicked()
         {
-            patch.configure_voices(mode, state.register);
+            let mut c = patch.controls();
+            let before = c;
+            c.mode = mode;
+            patch.command(Command::Set(before, c), 0.);
         }
     }
     if ui
@@ -74,20 +92,24 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
     }
     label(8., 72., "Window", SOFT);
     for i in 0..7 {
-        let low = 12 + i * 12;
-        let register = Register::new(low).expect("octave in range");
         let name = format!("C{}–C{}", i, i + 2);
         if ui
             .put(
                 r(68. + f32::from(i) * 78., 59., 74., 25.),
-                Button::new(name).selected(state.register == register),
+                Button::new(name).selected(controls.window == i),
             )
             .clicked()
         {
-            patch.configure_voices(patch.voices.snapshot().mode, register);
+            let mut c = patch.controls();
+            let before = c;
+            c.window = i;
+            patch.command(Command::Set(before, c), 0.);
         }
     }
-    let state = patch.voices.snapshot();
+    let Some(inspection) = inspection else {
+        return;
+    };
+    let state = inspection.voices;
     for i in 0..4 {
         let x = 8. + i as f32 * 152.;
         p.rect_filled(r(x, 91., 145., 61.), 4., PANEL);
@@ -102,7 +124,7 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
             ),
             INK,
         );
-        let render = patch.renderer.snapshot();
+        let render = inspection.render;
         let gate = render.owned[i].map_or_else(
             || "Gate off".to_owned(),
             |o| format!("Gate {}", pitch(o.note.key)),
@@ -112,7 +134,9 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
         label(
             x + 6.,
             123.,
-            if state.waiting[i] {
+            if inspection.harmony.is_none() {
+                "Prepared"
+            } else if state.waiting[i] {
                 "Waiting"
             } else {
                 "Aligned"
@@ -127,7 +151,9 @@ pub(crate) fn draw(ui: &mut Ui, origin: Pos2, patch: &mut WalkPatch, renderer_op
     label(
         8.,
         165.,
-        if state.intent[1] {
+        if patch.hosted() {
+            "Accepted gates · circle shows walk chord"
+        } else if state.intent[1] {
             "Articulation pulse · rendered preview · silent"
         } else {
             "Silent gates · circle shows target · contrary motion / constraints future"

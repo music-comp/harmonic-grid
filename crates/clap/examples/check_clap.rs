@@ -9,6 +9,10 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[cfg(target_os = "macos")]
+#[path = "support/editor_probe.rs"]
+mod editor_probe;
+
 static RESIZE_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 
 extern "C" fn noop(_: *const clap_host) {}
@@ -108,7 +112,16 @@ fn main() {
         assert_ne!(instances[0].plugin_data, instances[1].plugin_data);
         #[cfg(target_os = "macos")]
         if app.is_some() {
-            check_editors(instances);
+            let mode = if std::env::args().any(|s| s == "--keep-installed") {
+                "--keep-installed"
+            } else if std::env::args().any(|s| s == "--keep-registered") {
+                "--keep-registered"
+            } else {
+                "normal"
+            };
+            objc2::rc::autoreleasepool(|_| {
+                editor_probe::check_editors(instances, mode, &RESIZE_REQUESTS, |_| {})
+            });
         }
         for plugin in instances {
             assert!(plugin.activate.unwrap()(plugin, 48000., 1, 512));
@@ -129,83 +142,6 @@ fn main() {
         }
     }
     println!("CLAP passed: two instances, Cocoa support, stereo in-place and separate buffers");
-}
-
-#[cfg(target_os = "macos")]
-fn check_editors(plugins: [&clap_plugin; 2]) {
-    use objc2::{
-        MainThreadMarker, MainThreadOnly,
-        rc::Retained,
-        runtime::{AnyObject, ClassBuilder},
-    };
-    use objc2_app_kit::{NSBackingStoreType, NSWindow, NSWindowStyleMask};
-    use objc2_foundation::{NSDate, NSPoint, NSRect, NSRunLoop, NSSize};
-
-    let mtm = MainThreadMarker::new().unwrap();
-    let pump =
-        || NSRunLoop::currentRunLoop().runUntilDate(&NSDate::dateWithTimeIntervalSinceNow(0.12));
-    // SAFETY: The caller keeps both initialized plug-ins and their loaded image alive.
-    // Each Cocoa parent lives on the main thread until after gui.destroy.
-    unsafe {
-        let editors = plugins.map(|plugin| {
-            let window = NSWindow::initWithContentRect_styleMask_backing_defer(
-                NSWindow::alloc(mtm),
-                NSRect::new(NSPoint::new(0., 0.), NSSize::new(1120., 720.)),
-                NSWindowStyleMask::empty(),
-                NSBackingStoreType::Buffered,
-                false,
-            );
-            window.setReleasedWhenClosed(false);
-            let gui = plugin.get_extension.unwrap()(plugin, CLAP_EXT_GUI.as_ptr())
-                .cast::<clap_plugin_gui>()
-                .as_ref()
-                .unwrap();
-            (plugin, gui, window)
-        });
-        for cycle in 0..2 {
-            for (i, &(plugin, gui, ref window)) in editors.iter().enumerate() {
-                let view = window.contentView().unwrap();
-                let parent = clap_window {
-                    api: CLAP_WINDOW_API_COCOA.as_ptr(),
-                    specific: clap_window_handle {
-                        cocoa: Retained::as_ptr(&view).cast_mut().cast(),
-                    },
-                };
-                assert!(gui.create.unwrap()(plugin, parent.api, false));
-                let (mut width, mut height) = (0, 0);
-                assert!(gui.get_size.unwrap()(plugin, &mut width, &mut height));
-                assert_eq!((width, height), (1120, 720));
-                assert!(gui.set_parent.unwrap()(plugin, &parent));
-                assert!(gui.show.unwrap()(plugin));
-                pump();
-                assert_eq!(view.subviews().count(), 1);
-                let child = view.subviews().objectAtIndex(0);
-                // Reproduce a host adding a runtime subclass. The old baseview hitTest:
-                // re-entered itself when it looked up the superclass dynamically.
-                // The temporary subclass adds no methods or ivars. Restore the original
-                // class before releasing the child or dispatching another event.
-                let name = CString::new(format!("HarmonicGridProbe{cycle}_{i}")).unwrap();
-                let subclass = ClassBuilder::new(&name, child.class()).unwrap().register();
-                let old = AnyObject::set_class(&child, subclass);
-                let hit = child.hitTest(NSPoint::new(560., 360.));
-                AnyObject::set_class(&child, old);
-                objc2::ffi::objc_disposeClassPair(subclass as *const _ as *mut _);
-                assert!(hit.is_some());
-                assert_eq!(
-                    RESIZE_REQUESTS.load(Ordering::Relaxed),
-                    0,
-                    "fixed editor requested a parent resize"
-                );
-            }
-            for &(plugin, gui, ref window) in &editors {
-                assert!(gui.hide.unwrap()(plugin));
-                gui.destroy.unwrap()(plugin);
-                pump();
-                assert_eq!(window.contentView().unwrap().subviews().count(), 0);
-            }
-        }
-    }
-    println!("Cocoa passed: two editors, host subclass hit testing, hide, destroy and reopen");
 }
 
 fn check_audio(plugin: &clap_plugin, frames: usize, in_place: bool) {

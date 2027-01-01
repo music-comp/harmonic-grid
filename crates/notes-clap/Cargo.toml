@@ -13,11 +13,21 @@ rt-check = ["nice-plug/assert_process_allocs"]
 
 [dependencies]
 harmonic-grid-engine.workspace = true
+harmonic-grid-ui.workspace = true
+egui.workspace = true
+nice-plug-egui = "0.5.1"
+glow = "0.17"
+png = "0.18"
 music-comp-mt.workspace = true
 rtrb = "=0.4.0"
-nice-plug = { package = "harmonic-grid-nice-plug", path = "../../vendor/notes-nice-plug", default-features = false }
+nice-plug = { package = "harmonic-grid-nice-plug", path = "../../vendor/notes-nice-plug", default-features = false, features = ["editor"] }
 
 [dev-dependencies]
 clap-sys = "0.5"
 libloading = "0.8"
 oxurack-mod-turingmachine.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSWindow", "NSView", "NSGraphics", "NSResponder", "NSEvent", "NSGraphicsContext"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSRunLoop", "NSDate", "NSGeometry", "NSArray", "NSString"] }

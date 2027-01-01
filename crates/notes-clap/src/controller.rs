@@ -1,101 +1,12 @@
 //! Sample-causal hosted performance and bounded prepared ownership.
 use crate::factory::{self, Ports, Ready, Request, ResetSpec, Retired, Thread, Worker};
 use harmonic_grid_engine::{
-    BlockTime, ClockTick, Destination, Engine, EventLog, HarmonyConfig, NoteEvent, NoteRenderer,
-    Register, RenderConfig, RenderSnapshot, RenderStatus, Snapshot, SourceConfig, SourceId,
-    VoiceSnapshot, Voicing, VoicingMode, VoicingTable, default_sources, schedule_block,
+    BlockTime, ClockTick, Destination, Engine, EventLog, NoteEvent, NoteRenderer, Register,
+    RenderConfig, RenderStatus, SourceId, Voicing, VoicingMode, VoicingTable, schedule_block,
 };
 use music_comp_mt::harmony::HarmonicCatalogue;
 
-#[derive(Debug, Clone, Copy)]
-pub struct HostTime {
-    pub playing: bool,
-    pub beat: Option<f64>,
-    pub seconds: Option<f64>,
-    pub bpm: Option<f64>,
-    pub frames: usize,
-}
-#[derive(Debug, Clone, Copy)]
-pub struct Controls {
-    pub arm: bool,
-    pub bypass: bool,
-    pub routes: [u8; 6],
-    pub harmony: HarmonyConfig,
-    pub restart: bool,
-    pub reset_sources: bool,
-    pub sources: [SourceConfig; 6],
-    pub mode: VoicingMode,
-    pub window: u8,
-    pub render: RenderConfig,
-}
-impl Default for Controls {
-    fn default() -> Self {
-        Self {
-            arm: false,
-            bypass: false,
-            routes: [1, 2, 3, 0, 0, 0],
-            harmony: HarmonyConfig::default(),
-            restart: false,
-            reset_sources: false,
-            sources: default_sources(),
-            mode: VoicingMode::Close,
-            window: 3,
-            render: RenderConfig::default(),
-        }
-    }
-}
-impl Controls {
-    pub fn valid(self) -> bool {
-        self.harmony.validate().is_ok()
-            && self.sources.into_iter().all(|s| s.validate().is_ok())
-            && self.render.validate().is_ok()
-            && self.window < 7
-            && self.routes.into_iter().all(|r| r <= 6)
-    }
-}
-#[derive(Debug, Clone, Copy)]
-pub enum Fault {
-    InvalidControls,
-    Preparation,
-    Render,
-    Scheduler,
-}
-#[derive(Debug, Clone, Copy)]
-pub struct State {
-    pub remaining: usize,
-    pub preparing: bool,
-    pub blocked: bool,
-    pub running: bool,
-    pub sample: u64,
-    pub subdivision: u64,
-    pub active_seed: u64,
-    pub pending_seed: u64,
-    pub source_revisions: [u64; 6],
-    pub applied_revisions: [u64; 6],
-    pub retired_backlog: usize,
-    pub refill_pending: bool,
-    pub host: Option<HostTime>,
-    pub sample_rate: f64,
-    pub tempo: f64,
-    pub fault: Option<Fault>,
-}
-/// Actual bounded inspection data. All fields are fixed-size values.
-#[derive(Debug, Clone)]
-pub struct Inspection {
-    pub state: State,
-    pub controls: Controls,
-    pub harmony: Option<Snapshot>,
-    pub history: [Option<harmonic_grid_engine::HarmonyEvent>; 8],
-    pub sources: [SourceConfig; 6],
-    pub routes: [u8; 6],
-    pub source_outputs: [Option<harmonic_grid_engine::StepOutputs>; 6],
-    pub classes: [[u8; 4]; 7],
-    pub voices: VoiceSnapshot,
-    pub render: RenderSnapshot,
-    pub events: [Option<NoteEvent>; 8],
-    pub event_total: u64,
-    pub event_dropped: u64,
-}
+pub use harmonic_grid_engine::{Controls, Fault, HostTime, Inspection, State};
 struct Cold {
     spec: ResetSpec,
     engine: Box<Engine>,
@@ -272,6 +183,9 @@ impl Controller {
     pub fn inspect(&self) -> Inspection {
         let engine = self.active.as_deref();
         let harmony = engine.map(Engine::snapshot);
+        let mut choices = [0; 7];
+        let current = engine.map_or(&[][..], Engine::choices);
+        choices[..current.len()].copy_from_slice(current);
         let history = std::array::from_fn(|i| {
             let e = engine?;
             let s = harmony.as_ref()?;
@@ -283,6 +197,8 @@ impl Controller {
             state: self.state(),
             controls: self.controls,
             harmony,
+            choices,
+            choice_count: current.len(),
             history,
             classes: self.classes,
             sources: std::array::from_fn(|i| {
@@ -762,7 +678,9 @@ impl Controller {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use harmonic_grid_engine::{NoteKind, PreparedSource, PulseKind};
+    use harmonic_grid_engine::{
+        NoteKind, PreparedSource, PulseKind, SourceConfig, default_sources,
+    };
     fn host() -> HostTime {
         HostTime {
             playing: true,
@@ -1064,5 +982,39 @@ mod tests {
         x.restart = true;
         run(&mut a, x);
         assert_eq!((a.state().active_seed, a.state().pending_seed), (99, 99));
+    }
+    #[test]
+    fn inspection_reports_current_choices_and_accepted_gates() {
+        let (mut c, _) = Controller::prepare_with(48000., Controls::default(), false).unwrap();
+        let initial = c.inspect();
+        assert!(initial.harmony.is_none());
+        assert!(initial.render.owned.iter().all(Option::is_none));
+        let controls = Controls {
+            arm: true,
+            ..Controls::default()
+        };
+        let mut pos = 0u64;
+        while pos < 96001 {
+            let frames = (96001 - pos).min(8192) as usize;
+            let h = HostTime {
+                playing: true,
+                beat: Some(pos as f64 / 48000.),
+                seconds: Some(pos as f64 / 48000.),
+                bpm: Some(60.),
+                frames,
+            };
+            c.process(h, controls, &mut |_, _| Ok::<_, ()>(()));
+            pos += frames as u64;
+        }
+        let i = c.inspect();
+        assert_eq!(&i.choices[..i.choice_count], &[0, 3]);
+        assert_eq!(i.harmony.unwrap().current, 5);
+        assert_eq!(i.voices.current, [50, 55, 57, 60]);
+        assert_eq!(i.voices.target, [52, 55, 57, 60]);
+        assert!(i.voices.waiting[0]);
+        assert_eq!(
+            i.render.owned.map(|o| o.map(|n| n.note.key)),
+            [Some(50), Some(55), Some(57), Some(60)]
+        );
     }
 }

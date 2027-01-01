@@ -1,7 +1,10 @@
 [workspace]
 members = ["crates/ui", "crates/clap", "crates/engine", "crates/notes-clap"]
-exclude = ["vendor/notes-nice-plug"]
+exclude = ["vendor/notes-nice-plug", "vendor/baseview"]
 resolver = "3"
+
+[patch.crates-io]
+baseview = { path = "vendor/baseview" }
 
 [workspace.dependencies]
 egui = "0.36.1"

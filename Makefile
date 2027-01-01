@@ -32,6 +32,8 @@ check-clap: clap
 
 check-editor: clap
 	cargo run --locked --release --target-dir target -p harmonic-grid-clap --example check_clap -- "$(CLAP)" --gui
+	cargo run --locked --release --target-dir target -p harmonic-grid-clap --example check_clap -- "$(CLAP)" --gui --keep-registered
+	cargo run --locked --release --target-dir target -p harmonic-grid-clap --example check_clap -- "$(CLAP)" --gui --keep-installed
 
 install-clap: check-clap
 	mkdir -p "$(CLAP_DIR)"
@@ -58,3 +60,9 @@ check-notes-clap-rt:
 	codesign --force --sign - "target/notes-rt/Harmonic Grid Notes.clap"
 	codesign --verify --strict "target/notes-rt/Harmonic Grid Notes.clap"
 	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "target/notes-rt/Harmonic Grid Notes.clap"
+
+.PHONY: check-notes-editor
+check-notes-editor: notes-clap
+	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "$(NOTES_CLAP)" --gui
+	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "$(NOTES_CLAP)" --gui --keep-registered
+	cargo run --locked --release -p harmonic-grid-notes-clap --example check_notes -- "$(NOTES_CLAP)" --gui --keep-installed

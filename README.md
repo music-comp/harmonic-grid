@@ -22,11 +22,16 @@ The plug-in passes stereo audio through unchanged. It has no automatable paramet
 
 The separate **Harmonic Grid Notes** CLAP generates native note events. Build
 and check the signed local bundle with `make check-notes-clap`. Performance,
-Walk, Voicing, Renderer and six Source pages are available through the host. See the
+Walk, Voicing, Renderer and six Source pages are available through the host.
+The fixed-size Notes editor shares the interactive patch and displays
+published performance state. See the
 [performance guide](docs/performance.md) for routing, transport and current
 preparation limits. The Notes bundle generates no audio.
 
-The embedded editor uses a fixed 1120 × 720 point window. Use the on-screen tabs and canvas zoom controls if the host intercepts keyboard shortcuts. Each device has independent controls that last until the instance is removed or reloaded. Select Voice recipe, change the first voice, close and reopen the editor, then add a second instance to compare.
+The editors use fixed 1120 × 720 point windows. The preview keeps local visual
+state. Notes controls are normal host parameters saved with the project.
+Each device has independent state. Use the on-screen canvas controls if the
+host intercepts keyboard shortcuts.
 
 ## Standalone app
 

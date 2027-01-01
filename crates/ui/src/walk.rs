@@ -107,6 +107,7 @@ impl WalkPatch {
             self.reset(self.active_seed);
         }
     }
+    #[cfg(test)]
     pub fn effective_q(&self) -> f32 {
         self.engine.effective_q()
     }

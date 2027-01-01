@@ -169,8 +169,6 @@ dependencies = [
 [[package]]
 name = "baseview"
 version = "0.3.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "398beed857a4f7300a2b0c35d968768a5bfdb3264c12c166d478f9d728c6db5c"
 dependencies = [
  "block2 0.6.2",
  "bytemuck",
@@ -1087,6 +1085,7 @@ dependencies = [
  "clap-sys",
  "core-foundation 0.10.1",
  "crossbeam",
+ "fragile",
  "libc",
  "nice-assert-no-alloc",
  "nice-log",
@@ -1107,11 +1106,19 @@ name = "harmonic-grid-notes-clap"
 version = "0.1.0"
 dependencies = [
  "clap-sys",
+ "egui",
+ "glow",
  "harmonic-grid-engine",
  "harmonic-grid-nice-plug",
+ "harmonic-grid-ui",
  "libloading",
  "music-comp-mt",
+ "nice-plug-egui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
  "oxurack-mod-turingmachine",
+ "png",
  "rtrb",
 ]
 

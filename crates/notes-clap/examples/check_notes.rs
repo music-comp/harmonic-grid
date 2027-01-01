@@ -2,7 +2,7 @@
 use clap_sys::{
     entry::clap_plugin_entry,
     events::*,
-    ext::{audio_ports::*, note_ports::*, params::*, remote_controls::*, state::*},
+    ext::{audio_ports::*, gui::*, note_ports::*, params::*, remote_controls::*, state::*},
     factory::plugin_factory::*,
     fixedpoint::{CLAP_BEATTIME_FACTOR, CLAP_SECTIME_FACTOR},
     host::clap_host,
@@ -16,11 +16,35 @@ use std::{
     cell::Cell,
     ffi::{CStr, CString, c_char, c_void},
     ptr::{null, null_mut},
+    sync::atomic::{AtomicUsize, Ordering},
 };
 
+#[cfg(target_os = "macos")]
+#[path = "../../clap/examples/support/editor_probe.rs"]
+mod editor_probe;
+static RESIZE_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 extern "C" fn noop(_: *const clap_host) {}
-extern "C" fn extension(_: *const clap_host, _: *const c_char) -> *const c_void {
-    null()
+extern "C" fn decline(_: *const clap_host) -> bool {
+    false
+}
+extern "C" fn resize(_: *const clap_host, w: u32, h: u32) -> bool {
+    RESIZE_REQUESTS.fetch_add(1, Ordering::Relaxed);
+    (w, h) == (1120, 720)
+}
+extern "C" fn closed(_: *const clap_host, _: bool) {}
+extern "C" fn extension(_: *const clap_host, id: *const c_char) -> *const c_void {
+    static GUI: clap_host_gui = clap_host_gui {
+        resize_hints_changed: Some(noop),
+        request_resize: Some(resize),
+        request_show: Some(decline),
+        request_hide: Some(decline),
+        closed: Some(closed),
+    };
+    if !id.is_null() && unsafe { CStr::from_ptr(id) } == CLAP_EXT_GUI {
+        (&raw const GUI).cast()
+    } else {
+        null()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -797,6 +821,100 @@ fn hosted_harmony(factory: &clap_plugin_factory, host: &clap_host) {
     a.close();
 }
 
+#[cfg(target_os = "macos")]
+fn gui_check(factory: &clap_plugin_factory, host: &clap_host) {
+    let a = unsafe { Instance::new(factory, host) };
+    let b = unsafe { Instance::new(factory, host) };
+    let mut pos = 0u64;
+    // Hold the real processor just after subdivision 8, before the bass
+    // adopts at subdivision 10. The second editor remains independently stopped.
+    while pos < 96001 {
+        let frames = (96001 - pos).min(8192) as u32;
+        let events = if pos == 0 {
+            vec![param(0, a.ids[0], 1.)]
+        } else {
+            vec![]
+        };
+        a.process(
+            pos,
+            frames,
+            Some(transport(
+                0,
+                pos as f64 / 48000.,
+                pos as f64 / 48000.,
+                60.,
+                true,
+            )),
+            events,
+            None,
+            false,
+        );
+        pos += u64::from(frames);
+    }
+    let mut bpos = 0u64;
+    let mode = if std::env::args().any(|s| s == "--keep-installed") {
+        "--keep-installed"
+    } else if std::env::args().any(|s| s == "--keep-registered") {
+        "--keep-registered"
+    } else {
+        "normal"
+    };
+    objc2::rc::autoreleasepool(|_| {
+        editor_probe::check_editors(unsafe { [&*a.p, &*b.p] }, mode, &RESIZE_REQUESTS, |i| {
+            if i == 0 {
+                assert!(
+                    a.process(
+                        pos,
+                        1,
+                        Some(transport(
+                            0,
+                            pos as f64 / 48000.,
+                            pos as f64 / 48000.,
+                            60.,
+                            true
+                        )),
+                        vec![],
+                        None,
+                        false
+                    )
+                    .is_empty()
+                );
+                pos += 1;
+            } else {
+                assert!(
+                    b.process(
+                        bpos,
+                        1,
+                        Some(transport(0, 0., 0., 60., false)),
+                        vec![],
+                        None,
+                        false
+                    )
+                    .is_empty()
+                );
+                bpos += 1;
+            }
+        });
+    });
+    let cleanup = a.process(
+        pos,
+        1,
+        Some(transport(
+            0,
+            pos as f64 / 48000.,
+            pos as f64 / 48000.,
+            60.,
+            false,
+        )),
+        vec![],
+        None,
+        false,
+    );
+    assert_eq!(cleanup, expected(pos, false, &[50, 55, 57, 60]));
+    a.close();
+    b.close();
+}
+
 fn expected(sample: u64, on: bool, keys: &[i16]) -> Vec<Note> {
     keys.iter().map(|&key| Note { sample, on, key }).collect()
 }
@@ -928,6 +1046,12 @@ fn route_and_tempo(instance: &Instance, tempo_change: bool) {
     assert_eq!(cleanup, expected(end, false, &[52, 55, 57, 60]));
 }
 fn main() {
+    #[cfg(target_os = "macos")]
+    let gui = std::env::args().any(|s| s == "--gui");
+    #[cfg(target_os = "macos")]
+    let _app = gui.then(|| {
+        objc2_app_kit::NSApplication::sharedApplication(objc2::MainThreadMarker::new().unwrap())
+    });
     let bundle = std::path::PathBuf::from(std::env::args_os().nth(1).expect("bundle path"))
         .canonicalize()
         .unwrap();
@@ -953,6 +1077,13 @@ fn main() {
         let factory = &*(entry.get_factory.unwrap()(CLAP_PLUGIN_FACTORY_ID.as_ptr())
             .cast::<clap_plugin_factory>());
         assert_eq!((factory.get_plugin_count.unwrap())(factory), 1);
+        #[cfg(target_os = "macos")]
+        if gui {
+            gui_check(factory, &host);
+            entry.deinit.unwrap()();
+            std::mem::forget(lib);
+            return;
+        }
         full_settings(factory, &host);
         control_traces(factory, &host);
         source_laws(factory, &host);

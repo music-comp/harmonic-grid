@@ -1,9 +1,10 @@
 //! Six source sockets and six destination sockets for the shared engine.
-use crate::{colour::*, walk::WalkPatch};
-use egui::*;
-use harmonic_grid_engine::{
-    Destination, LANES, LENGTHS, PreparedSource, PulseKind, SourceId, default_sources,
+use crate::{
+    colour::*,
+    performance::{Command, PerformanceModel},
 };
+use egui::*;
+use harmonic_grid_engine::{Destination, LANES, LENGTHS, PulseKind, default_sources};
 
 const DESTS: [&str; LANES] = [
     "Harmony",
@@ -26,12 +27,13 @@ pub(crate) struct RhythmView {
     pub sockets: Option<[[Rect; LANES]; 2]>,
 }
 
-fn id(i: usize) -> SourceId {
-    SourceId::new(i).expect("socket index")
-}
-
 impl RhythmView {
-    pub fn show(&mut self, ctx: &Context, patch: &mut WalkPatch, renderer_open: &mut bool) {
+    pub fn show(
+        &mut self,
+        ctx: &Context,
+        patch: &mut impl PerformanceModel,
+        renderer_open: &mut bool,
+    ) {
         if !self.open {
             return;
         }
@@ -81,9 +83,9 @@ impl RhythmView {
             }
             let source_port = |i: usize| pos2(sources[i].right(), sources[i].center().y);
             let dest_port = |i: usize| pos2(dests[i].left(), dests[i].center().y);
-            for (i, dest) in Destination::ALL.into_iter().enumerate() {
-                if let Some(source) = patch.engine.route(dest).expect("valid destination") {
-                    let a = source_port(source.index());
+            for (i, _) in Destination::ALL.into_iter().enumerate() {
+                if let Some(source) = patch.controls().routes[i].checked_sub(1) {
+                    let a = source_port(source as usize);
                     let b = dest_port(i);
                     p.add(epaint::CubicBezierShape::from_points_stroke(
                         [a, a + vec2(65., 0.), b - vec2(65., 0.), b],
@@ -99,7 +101,7 @@ impl RhythmView {
                 p.line_segment([source_port(i), pointer], Stroke::new(2., GOLD));
             }
             for i in 0..LANES {
-                let config = patch.engine.source(id(i));
+                let config = patch.controls().sources[i];
                 let name = match config.kind {
                     PulseKind::Division { period, phase } => {
                         format!("{}  ÷{period} · {phase}", i + 1)
@@ -134,13 +136,13 @@ impl RhythmView {
                     FontId::proportional(14.),
                     INK,
                 );
-                let dest = Destination::ALL[i];
+
                 let response = ui.interact(dests[i], ui.id().with(("dest", i)), Sense::click());
                 if response.clicked() {
-                    patch
-                        .engine
-                        .connect(dest, Some(id(self.selected)))
-                        .expect("valid destination");
+                    let mut c = patch.controls();
+                    let before = c;
+                    c.routes[i] = self.selected as u8 + 1;
+                    patch.command(Command::Set(before, c), 0.);
                 }
                 if let Some(source) = self.dragging
                     && ui.input(|input| input.pointer.any_released())
@@ -149,17 +151,17 @@ impl RhythmView {
                         .pointer_interact_pos()
                         .is_some_and(|pos| dests[i].contains(pos))
                 {
-                    patch
-                        .engine
-                        .connect(dest, Some(id(source)))
-                        .expect("valid destination");
+                    let mut c = patch.controls();
+                    let before = c;
+                    c.routes[i] = source as u8 + 1;
+                    patch.command(Command::Set(before, c), 0.);
                 }
                 p.rect_filled(dests[i], 4., PANEL);
-                let route = patch.engine.route(dest).expect("valid destination");
+                let route = patch.controls().routes[i].checked_sub(1);
                 let text = format!(
                     "{}   source {}",
                     DESTS[i],
-                    route.map_or("—".to_owned(), |s| (s.index() + 1).to_string())
+                    route.map_or("—".to_owned(), |s| (s + 1).to_string())
                 );
                 p.text(
                     dests[i].left_center() + vec2(8., 0.),
@@ -170,7 +172,10 @@ impl RhythmView {
                 );
                 let disconnect = ui.put(r(586., 26. + 33. * i as f32, 23., 24.), Button::new("×"));
                 if disconnect.clicked() {
-                    patch.engine.connect(dest, None).expect("valid destination");
+                    let mut c = patch.controls();
+                    let before = c;
+                    c.routes[i] = 0;
+                    patch.command(Command::Set(before, c), 0.);
                 }
                 p.circle_filled(source_port(i), 5., MINT);
                 p.circle_filled(
@@ -187,7 +192,7 @@ impl RhythmView {
                 Stroke::new(1., BORDER),
             );
             label(8., 246., &format!("Edit source {}", self.selected + 1), INK);
-            let mut config = patch.engine.source(id(self.selected));
+            let mut config = patch.controls().sources[self.selected];
             let original = config;
             for (i, (title, kind)) in [
                 (
@@ -229,26 +234,24 @@ impl RhythmView {
                         DragValue::new(value).range(range),
                     );
                 };
-            match &mut config.kind {
-                PulseKind::Division { period, phase } => {
-                    field(8., "Period", period, 1..=64);
-                    *phase = (*phase).min(*period - 1);
-                    field(202., "Phase", phase, 0..=(*period - 1));
+            let raw_before = patch.source_request(self.selected);
+            let mut raw = raw_before;
+            match config.kind {
+                PulseKind::Division { .. } => {
+                    field(8., "Period", &mut raw[0], 1..=64);
+                    field(202., "Phase", &mut raw[1], 0..=63);
                 }
-                PulseKind::Euclidean {
-                    pulses,
-                    steps,
-                    rotation,
-                } => {
-                    field(8., "Hits", pulses, 0..=*steps);
-                    field(202., "Steps", steps, 1..=64);
-                    *pulses = (*pulses).min(*steps);
-                    *rotation = (*rotation).min(*steps - 1);
-                    field(396., "Rotate", rotation, 0..=(*steps - 1));
+                PulseKind::Euclidean { .. } => {
+                    field(8., "Hits", &mut raw[2], 0..=64);
+                    field(202., "Steps", &mut raw[0], 1..=64);
+                    field(396., "Rotate", &mut raw[1], 0..=63);
                 }
-                PulseKind::Turing { stage } => {
-                    field(8., "Bit", stage, 0..=6);
+                PulseKind::Turing { .. } => {
+                    field(8., "Bit", &mut raw[3], 0..=6);
                 }
+            }
+            if raw != raw_before && original.kind == config.kind {
+                patch.command(Command::SourceFields(self.selected, raw_before, raw), 0.);
             }
             label(8., 320., "Seed", SOFT);
             ui.put(r(66., 307., 114., 26.), DragValue::new(&mut config.seed));
@@ -276,41 +279,51 @@ impl RhythmView {
                 DragValue::new(&mut config.q).range(0.0..=1.0).speed(0.01),
             );
             if config != original {
-                if config.seed != original.seed {
-                    if let Ok(prepared) = PreparedSource::prepare(config) {
-                        let _old = patch.engine.exchange_source(id(self.selected), prepared);
-                    }
-                } else {
-                    let _ = patch.engine.set_source_live(
-                        id(self.selected),
-                        config.kind,
-                        config.length,
-                        config.q,
-                    );
-                }
+                let mut c = patch.controls();
+                let before = c;
+                c.sources[self.selected] = config;
+                patch.command(Command::Set(before, c), 0.);
             }
             if ui
                 .put(r(8., 346., 115., 30.), Button::new("Clear routes"))
                 .clicked()
             {
-                patch.engine.reset_routes();
+                let mut c = patch.controls();
+                let before = c;
+                c.routes = [0; 6];
+                patch.command(Command::Set(before, c), 0.);
             }
             if ui
                 .put(r(133., 346., 120., 30.), Button::new("Reset patch"))
                 .clicked()
             {
-                patch.engine.reset_routes();
-                for (i, config) in default_sources().into_iter().enumerate() {
-                    patch
-                        .engine
-                        .configure_source(id(i), config)
-                        .expect("valid defaults");
-                }
+                let mut c = patch.controls();
+                let before = c;
+                c.sources = default_sources();
+                c.routes = [0; 6];
+                patch.command(Command::Set(before, c), 0.);
+                patch.command(Command::ResetSources, 0.);
             }
+            let requested = patch.source_request(self.selected);
+            let actual = patch.inspect();
+            let source_status = actual.as_ref().map_or("Updating".to_owned(), |i| {
+                let s = i.sources[self.selected];
+                format!(
+                    "Seed {} -> {} · rev {}/{}",
+                    s.seed,
+                    config.seed,
+                    i.state.applied_revisions[self.selected],
+                    i.state.source_revisions[self.selected]
+                )
+            });
+            label(265., 355., &source_status, SOFT);
             label(
                 265.,
-                361.,
-                "Default: quarter harmony · no articulation · voices follow",
+                373.,
+                &format!(
+                    "Requested span {} · phase {} · hits {} · bit {}",
+                    requested[0], requested[1], requested[2], requested[3]
+                ),
                 SOFT,
             );
             crate::voice_view::draw(ui, area.min + vec2(0., 390.), patch, renderer_open);

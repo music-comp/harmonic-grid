@@ -1,7 +1,9 @@
 //! Prepared, GUI-independent harmonic performance at sixteenth-note resolution.
 //! Construction and configuration may allocate. Ticks and snapshots do not.
 mod clock;
+mod performance;
 mod renderer;
+pub use performance::{Controls, Fault, HostTime, Inspection, State};
 pub use renderer::{
     Duration, EventLog, NoteEvent, NoteKey, NoteKind, NoteRenderer, OwnedLane, PendingAttack,
     PreviewClock, RenderConfig, RenderError, RenderSnapshot, RenderStatus,

@@ -177,7 +177,11 @@ Build the separate generator with `make check-notes-clap`. The signed bundle
 is `target/Harmonic Grid Notes.clap`. The stereo preview remains a separate
 product. Notes has no audio ports, no note input and one native CLAP note
 output. Its normal host parameters are organized into Performance, Walk,
-Voicing, Renderer and six Source remote-control pages.
+Voicing, Renderer and six Source remote-control pages. Open the Notes editor
+to see the shared patch. The editor reads actual published snapshots and
+edits those same host parameters. It can be closed while playback continues.
+Snapshot loss is shown separately from the musical history and event limits.
+After reopening, Updating remains visible until a newer snapshot arrives.
 
 Place Harmonic Grid Notes before a compatible instrument. Set the host tempo
 to 60 BPM, leave the transport stopped, enable Arm and start playback.
@@ -185,7 +189,10 @@ The default generator starts at D3 F3 A3 C4. At subdivisions 8, 9 and 10
 the delayed-bass trace follows the table above. Set Articulation source to 0
 and restart playback for the legato variant. If there are no notes, check Arm,
 Bypass, transport playback, host tempo and beat position, and the instrument
-routing. Stop or disarm to release held notes.
+routing. Stop or disarm to release held notes. Some instruments need time
+to load a preset. For the Zebra comparison, select the preset while stopped
+and let it settle before starting. A cold offline start missed opening audio
+despite receiving the initial notes.
 
 The six Performance route controls range from 0 to 6. Zero restores the
 destination's default. Values 1–6 select a source. The defaults are Harmony 1,
@@ -194,6 +201,19 @@ at the next subdivision without restarting the streams. Bypass and disarm
 release held notes. A transport seek, loop, play restart or host reset starts
 a fresh seeded epoch. The clock requires a valid host beat position and tempo
 from 30–240 BPM, a rate of 8–384 kHz and blocks of 1–8192 samples.
+
+In **Rhythm patch**, select a source and click a destination, or drag between
+their sockets. A source can feed several destinations. Click × to disconnect.
+Use **Clear routes** for default destination behavior and **Reset patch** to
+restore the source bank as well. **Renderer controls** opens the event and
+gate settings. The voice cards show current and target pitches, waiting lanes
+and acknowledged gates. The circle shows the original walk chord.
+
+For an independent reattack rhythm, route Articulation to another source,
+such as Source 5. Harmony can independently use Source 4 for a decision
+opportunity on every subdivision. Set any Voice route to a source to delay
+or repeat its adoption. Changes are applied on subdivision boundaries.
+Panic disarms Notes and releases its owned gates.
 
 Walk exposes the pending harmonic seed, Restart, length, q, Lock, LFO, start
 and relation. Toggle Restart to apply the pending seed. Start, relation,

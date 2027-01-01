@@ -2,7 +2,8 @@
 use crate::{
     canvas::{Canvas, STEP},
     colour::*,
-    walk::{LABELS, LENGTHS, RELATIONS, Reason, WalkPatch},
+    performance::{Command, PerformanceModel},
+    walk::{LABELS, LENGTHS, RELATIONS, Reason},
     widget::View,
 };
 use egui::*;
@@ -42,7 +43,7 @@ impl WalkLayout {
 
     pub fn draw(
         &mut self,
-        model: &mut WalkPatch,
+        model: &mut impl PerformanceModel,
         ui: &mut Ui,
         canvas: &mut Canvas,
         palette: Palette,
@@ -122,20 +123,25 @@ impl WalkLayout {
             ));
         }
         let handles = [
-            views[0].panel(ui, SIZES[0], "Clock", "Visual"),
+            views[0].panel(
+                ui,
+                SIZES[0],
+                "Clock",
+                if model.hosted() { "Host" } else { "Visual" },
+            ),
             views[1].panel(ui, SIZES[1], "Turing Machine", "Oxurack"),
             views[2].panel(ui, SIZES[2], "Harmonic Space", "C Ionian"),
             views[3].panel(ui, SIZES[3], "Harmonic Walk", "Session"),
-            views[4].panel(ui, SIZES[4], "Pitch Circle", "Current"),
+            views[4].panel(ui, SIZES[4], "Pitch Circle", "Walk target"),
         ];
         let now = ui.input(|i| i.time);
         clock_controls(&views[0], ui, model, now);
         machine_controls(&views[1], ui, model);
         space_controls(&views[2], ui, model);
-        model.update(now);
+        model.advance(now);
         clock_readout(&views[0], model);
         machine_readout(&views[1], model);
-        if model.running {
+        if model.hosted() || model.inspect().is_some_and(|i| i.state.running) {
             ui.ctx().request_repaint_after(Duration::from_millis(16));
         }
         walk_readout(&views[3], model);
@@ -148,14 +154,15 @@ impl WalkLayout {
         ) {
             *rhythm_open = !*rhythm_open;
         }
-        let pitches = model
-            .engine
-            .current()
-            .chord
-            .pitch_classes_in_chord_order()
-            .into_iter()
-            .map(usize::from)
-            .collect::<Vec<_>>();
+        let inspection = model.inspect();
+        let member = inspection
+            .as_ref()
+            .and_then(|i| i.harmony.as_ref().map(|h| h.current));
+        let prepared = model.controls().harmony.start;
+        let index = member.unwrap_or(prepared);
+        let pitches: Vec<usize> = inspection.as_ref().map_or_else(Vec::new, |i| {
+            i.classes[index].into_iter().map(usize::from).collect()
+        });
         let circle = View {
             p: &p,
             origin: views[4].at(40., -12.),
@@ -165,7 +172,11 @@ impl WalkLayout {
         p.text(
             views[4].at(160., 255.),
             Align2::CENTER_CENTER,
-            LABELS[model.engine.current_index()],
+            if member.is_some() {
+                LABELS[index].to_owned()
+            } else {
+                format!("Prepared {}", LABELS[index])
+            },
             FontId::monospace(17. * z),
             INK,
         );
@@ -214,92 +225,171 @@ fn slider(v: &View<'_>, ui: &mut Ui, rect: Rect, id: &str, value: &mut f32) {
     v.p.circle_filled(point, 6. * v.z, MINT);
 }
 
-fn clock_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch, now: f64) {
+fn clock_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel, now: f64) {
+    let c = m.controls();
+    let running = m.inspect().is_some_and(|i| i.state.running);
     if button(
         v,
         ui,
         v.rect(12., 52., 66., 30.),
-        if m.running { "Stop" } else { "Start" },
-        m.running,
-    ) {
-        if m.running {
-            m.stop();
+        if m.hosted() {
+            if c.arm { "Disarm" } else { "Arm" }
+        } else if running {
+            "Stop"
         } else {
-            m.start(now);
-        }
+            "Start"
+        },
+        running,
+    ) {
+        m.command(
+            if if m.hosted() { c.arm } else { running } {
+                Command::Stop
+            } else {
+                Command::Start
+            },
+            now,
+        );
     }
-    if button(v, ui, v.rect(84., 52., 66., 30.), "Step", false) {
-        m.step(now);
+    if m.hosted() {
+        if button(v, ui, v.rect(84., 52., 66., 30.), "Panic", false) {
+            m.command(Command::Panic, now);
+        }
+    } else if button(v, ui, v.rect(84., 52., 66., 30.), "Step", false) {
+        m.command(Command::Step, now);
     }
     if button(v, ui, v.rect(156., 52., 72., 30.), "Restart", false) {
-        m.restart();
+        m.command(Command::Restart, now);
     }
-    v.label(12., 104., &format!("Tempo  {:.0} BPM", m.bpm), 13., INK);
-    let mut tempo = ((m.bpm - 40.) / 200.) as f32;
-    slider(v, ui, v.rect(18., 116., 204., 20.), "tempo", &mut tempo);
-    let bpm = (40. + f64::from(tempo) * 200.).round();
-    if bpm != m.bpm {
-        m.bpm = bpm;
-        m.reanchor(now);
+    v.label(
+        12.,
+        104.,
+        &if m.hosted() && m.tempo() == 0. {
+            "Host tempo unavailable".to_owned()
+        } else {
+            format!(
+                "{} {:.0} BPM",
+                if m.hosted() { "Host" } else { "Tempo" },
+                m.tempo()
+            )
+        },
+        13.,
+        INK,
+    );
+    if !m.hosted() {
+        let mut tempo = ((m.tempo() - 40.) / 200.) as f32;
+        slider(v, ui, v.rect(18., 116., 204., 20.), "tempo", &mut tempo);
+        let bpm = (40. + f64::from(tempo) * 200.).round();
+        if bpm != m.tempo() {
+            m.set_tempo(bpm, now);
+        }
+    } else {
+        v.label(12., 130., "Host transport", 12., SOFT);
     }
 }
 
-fn clock_readout(v: &View<'_>, m: &WalkPatch) {
-    v.label(12., 154., "Step = quarter · 4 ticks", 12., SOFT);
+fn clock_readout(v: &View<'_>, m: &impl PerformanceModel) {
+    v.label(
+        12.,
+        154.,
+        if m.hosted() {
+            "Host transport · read only"
+        } else {
+            "Step = quarter · 4 ticks"
+        },
+        12.,
+        SOFT,
+    );
+    let state = m.inspect();
     v.label(
         12.,
         171.,
-        if m.running { "Running" } else { "Stopped" },
+        if state.as_ref().is_some_and(|i| i.state.preparing) {
+            "Preparing"
+        } else if state.as_ref().is_some_and(|i| i.state.running) {
+            "Running"
+        } else {
+            "Stopped"
+        },
         11.,
         SOFT,
     );
 }
 
-fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
+fn machine_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {
+    let mut c = m.controls();
+    let before = c;
     v.label(12., 61., "Seed next restart", 13., SOFT);
-    ui.put(v.rect(137., 48., 171., 26.), DragValue::new(&mut m.seed));
+    let old = c.harmony.seed;
+    if m.hosted() {
+        ui.put(
+            v.rect(137., 48., 171., 26.),
+            DragValue::new(&mut c.harmony.seed).range(0..=65535),
+        );
+    } else {
+        ui.put(
+            v.rect(137., 48., 171., 26.),
+            DragValue::new(&mut c.harmony.seed),
+        );
+    }
+    let active = m.inspect().map_or(c.harmony.seed, |i| i.state.active_seed);
     v.label(
         12.,
         83.,
-        &format!("Running seed: {}", m.active_seed),
+        &format!("Active seed: {active} · next {}", c.harmony.seed),
         12.,
         SOFT,
     );
-    v.label(12., 105., "Physical length", 13., INK);
     for (i, len) in LENGTHS.into_iter().enumerate() {
         if button(
             v,
             ui,
             v.rect(12. + i as f32 * 37., 114., 34., 25.),
             &len.to_string(),
-            m.length == len,
+            c.harmony.length == len,
         ) {
-            m.length = len;
+            c.harmony.length = len;
         }
     }
-    v.label(12., 160., &format!("Base q  {:.3}", m.q), 13., INK);
-    let mut q = m.q;
-    slider(v, ui, v.rect(18., 171., 282., 20.), "inversion", &mut q);
-    m.q = q;
-    if button(v, ui, v.rect(12., 198., 105., 27.), "Lock q=0", m.locked) {
-        m.locked = !m.locked;
+    v.label(12., 105., "Physical length", 13., INK);
+    v.label(12., 160., &format!("Base q  {:.3}", c.harmony.q), 13., INK);
+    slider(
+        v,
+        ui,
+        v.rect(18., 171., 282., 20.),
+        "inversion",
+        &mut c.harmony.q,
+    );
+    if button(
+        v,
+        ui,
+        v.rect(12., 198., 105., 27.),
+        "Lock q=0",
+        c.harmony.locked,
+    ) {
+        c.harmony.locked = !c.harmony.locked;
     }
     if button(
         v,
         ui,
         v.rect(123., 198., 185., 27.),
         "Sine LFO · 32 pulses",
-        m.lfo,
+        c.harmony.lfo,
     ) {
-        m.lfo = !m.lfo;
+        c.harmony.lfo = !c.harmony.lfo;
+    }
+    let _ = old;
+    if c.harmony != before.harmony {
+        m.command(Command::Set(before, c), 0.);
     }
 }
 
-fn machine_readout(v: &View<'_>, m: &WalkPatch) {
-    let snapshot = m.engine.snapshot();
-    let read = snapshot
-        .last
+fn machine_readout(v: &View<'_>, m: &impl PerformanceModel) {
+    let snapshot = m.inspect();
+    let last = snapshot
         .as_ref()
+        .and_then(|i| i.harmony.as_ref())
+        .and_then(|h| h.last.as_ref());
+    let read = last
         .map(|t| {
             format!(
                 "DAC {:03}  Gate {}  {:04X}",
@@ -310,14 +400,16 @@ fn machine_readout(v: &View<'_>, m: &WalkPatch) {
         })
         .unwrap_or_else(|| "DAC —   Gate —   Register —".into());
     v.label(12., 243., &read, 13., INK);
-    let q = snapshot
-        .last
-        .as_ref()
-        .map_or_else(|| m.effective_q(), |t| t.outputs.inversion_probability);
+    let c = m.controls();
+    let q = last.map_or(if c.harmony.locked { 0. } else { c.harmony.q }, |t| {
+        t.outputs.inversion_probability
+    });
     v.label(12., 263., &format!("Last effective q {q:.3}"), 12., SOFT);
 }
 
-fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
+fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut impl PerformanceModel) {
+    let mut c = m.controls();
+    let before = c;
     for (i, (label, relation)) in ["1 class", "Semitone", "Root 5th"]
         .into_iter()
         .zip(RELATIONS)
@@ -328,9 +420,9 @@ fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
             ui,
             v.rect(12. + i as f32 * 100., 51., 96., 28.),
             label,
-            m.relation == relation,
+            c.harmony.relation == relation,
         ) {
-            m.select(m.start, relation);
+            c.harmony.relation = relation;
         }
     }
     v.label(12., 96., "Start chord · resets session", 13., SOFT);
@@ -340,23 +432,42 @@ fn space_controls(v: &View<'_>, ui: &mut Ui, m: &mut WalkPatch) {
             ui,
             v.rect(12. + i as f32 * 42., 107., 40., 26.),
             label,
-            m.start == i,
+            c.harmony.start == i,
         ) {
-            m.select(i, m.relation);
+            c.harmony.start = i;
         }
     }
-    let policy = if m.relation == DiatonicRelation::OneClassApart {
+    let policy = if c.harmony.relation == DiatonicRelation::OneClassApart {
         "DAC <128: +2  ·  ≥128: −2"
     } else {
         "Index = floor(DAC × choices / 256)"
     };
     v.label(12., 153., policy, 12., INK);
     v.label(12., 171., "Gate off or no choices: hold", 12., SOFT);
+    if c.harmony != before.harmony {
+        m.command(Command::Set(before, c), 0.);
+    }
 }
 
-fn walk_readout(v: &View<'_>, m: &WalkPatch) {
-    let index = m.engine.current_index();
-    let snapshot = m.engine.snapshot();
+fn walk_readout(v: &View<'_>, m: &impl PerformanceModel) {
+    let Some(i) = m.inspect() else {
+        v.label(12., 59., "Updating performance…", 15., SOFT);
+        return;
+    };
+    let Some(snapshot) = i.harmony.as_ref() else {
+        v.label(
+            12.,
+            59.,
+            &format!(
+                "Prepared {} · waiting for host",
+                LABELS[i.controls.harmony.start]
+            ),
+            15.,
+            SOFT,
+        );
+        return;
+    };
+    let index = snapshot.current;
     v.label(
         12.,
         59.,
@@ -367,11 +478,9 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
         15.,
         INK,
     );
-    let choices = m
-        .engine
-        .choices()
+    let choices = i.choices[..i.choice_count]
         .iter()
-        .map(|&i| format!("{} [{i}]", LABELS[i]))
+        .map(|&n| format!("{} [{n}]", LABELS[n]))
         .collect::<Vec<_>>()
         .join("  ·  ");
     v.label(
@@ -402,19 +511,7 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
         12.,
         SOFT,
     );
-    for (i, t) in (0..snapshot
-        .decisions
-        .min(harmonic_grid_engine::HISTORY as u64)
-        .min(8) as usize)
-        .filter_map(|i| {
-            m.engine.event(
-                snapshot.decisions.min(harmonic_grid_engine::HISTORY as u64) as usize - 1 - i,
-            )
-        })
-        .enumerate()
-    {
-        let col = i / 4;
-        let row = i % 4;
+    for (n, t) in i.history.iter().flatten().enumerate() {
         let reason = match t.reason {
             Reason::Move => "move",
             Reason::GateHold => "gate hold",
@@ -430,7 +527,7 @@ fn walk_readout(v: &View<'_>, m: &WalkPatch) {
             reason
         );
         v.p.text(
-            v.at(12. + col as f32 * 292., 141. + row as f32 * 17.),
+            v.at(12. + (n / 4) as f32 * 292., 141. + (n % 4) as f32 * 17.),
             Align2::LEFT_CENTER,
             line,
             FontId::monospace(11. * v.z),

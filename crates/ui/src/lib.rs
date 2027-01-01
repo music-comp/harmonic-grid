@@ -3,6 +3,7 @@ mod colour;
 #[cfg(test)]
 mod interactions;
 mod patch;
+mod performance;
 mod renderer_view;
 mod rhythm_view;
 mod studies;
@@ -14,7 +15,72 @@ mod widget;
 use canvas::{Canvas, SIZE};
 use colour::*;
 use egui::*;
+pub use performance::{Command as PerformanceCommand, PerformanceModel};
 pub use studies::Study;
+
+/// Shared patch surface. Its controller supplies observations and commands.
+#[derive(Default)]
+pub struct PerformanceView {
+    canvas: Canvas,
+    layout: walk_view::WalkLayout,
+    rhythm: rhythm_view::RhythmView,
+    renderer: renderer_view::RendererView,
+}
+
+impl PerformanceView {
+    /// Open the shared rhythm and voice monitor.
+    pub fn open_rhythms(&mut self) {
+        self.rhythm.open = true;
+    }
+    pub fn show(&mut self, ui: &mut Ui, model: &mut impl PerformanceModel) {
+        Panel::top("performance toolbar").exact_size(46.).frame(Frame::NONE.fill(HEAD)).show(ui, |ui| {
+            ui.horizontal_centered(|ui| {
+                ui.add_space(16.);
+                ui.heading("Harmonic Grid");
+                ui.toggle_value(&mut self.rhythm.open, "Rhythm patch");
+                ui.toggle_value(&mut self.renderer.open, "Renderer");
+                if ui.button("−").clicked() { self.canvas.zoom_at(Vec2::ZERO, self.canvas.zoom - 0.1); }
+                if ui.button("+").clicked() { self.canvas.zoom_at(Vec2::ZERO, self.canvas.zoom + 0.1); }
+                if ui.button("Centre").clicked() { self.layout.centre(&mut self.canvas); }
+                if let Some((sequence, dropped)) = model.observation() {
+                    ui.label(format!("Snapshot {} · lost {dropped}", sequence.map_or("Updating".into(), |s| s.to_string())));
+                    if let Some(i)=model.inspect() {
+                        let s=i.state;
+                        ui.label(if s.preparing {"Preparing"} else if s.blocked {"Fault"} else if s.running {"Running"} else {"Idle"})
+                            .on_hover_text(format!("Prepared starts: {}\nRefill pending: {}\nRetired owners: {}\nFault: {:?}\nSeed active / requested: {} / {}",
+                                s.remaining,s.refill_pending,s.retired_backlog,s.fault,s.active_seed,s.pending_seed));
+                    }
+                }
+            });
+        });
+        CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
+            let area = ui.max_rect();
+            let paper = ui.interact(area, Id::new("performance paper"), Sense::drag());
+            if paper.dragged() {
+                self.canvas.pan += paper.drag_delta();
+            }
+            if let Some(mouse) = ui
+                .input(|i| i.pointer.hover_pos())
+                .filter(|p| area.contains(*p))
+            {
+                let scale = ui.input(|i| i.zoom_delta() * (i.smooth_scroll_delta.y * 0.002).exp());
+                if scale != 1. {
+                    self.canvas
+                        .zoom_at(mouse - area.center(), self.canvas.zoom * scale);
+                }
+            }
+            self.layout.draw(
+                model,
+                ui,
+                &mut self.canvas,
+                Palette::default(),
+                &mut self.rhythm.open,
+            );
+        });
+        self.rhythm.show(ui.ctx(), model, &mut self.renderer.open);
+        self.renderer.show(ui.ctx(), model);
+    }
+}
 use widget::{PitchCircle, View};
 
 #[derive(Default)]

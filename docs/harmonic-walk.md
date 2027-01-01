@@ -23,18 +23,25 @@ Earlier toolchains have not been validated. The locked egui and eframe
 dependencies declare Rust 1.95 as their own minimum.
 
 Cargo resolves two Rust libraries from sibling directories named `mt-rs`
-and `oxurack`. Start in an empty directory to keep any existing checkouts
-untouched. The two pinned revisions reproduce the tested Walk study.
+and `oxurack`. Use local Git repositories containing the revisions below.
+Set `HG_REPO`, `MT_REPO` and `OX_REPO` to their local paths. Select the
+Harmonic Grid revision containing this guide in `HG_REV`. Run in an empty
+directory to leave existing checkouts untouched.
 
 ```sh
-git clone https://github.com/music-comp/harmonic-grid.git
-git clone --branch release/0.10.x https://github.com/music-comp/mt-rs.git
+git clone --no-hardlinks "$HG_REPO" harmonic-grid
+git -C harmonic-grid checkout --detach "$HG_REV"
+git clone --no-hardlinks "$MT_REPO" mt-rs
 git -C mt-rs checkout --detach 4fdcd42d8403995258faa91d58588c58fd5420b2
-git clone https://github.com/oxur/oxurack.git
+git clone --no-hardlinks "$OX_REPO" oxurack
 git -C oxurack checkout --detach f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7
 cd harmonic-grid
 cargo check --workspace --locked
 ```
+
+The pinned commits must already exist in the supplied repositories. Cargo
+also needs its locked registry dependencies available, or network access to
+download them. Use `--offline` when the required registry packages are cached.
 
 From `harmonic-grid` run
 
