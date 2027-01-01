@@ -109,8 +109,9 @@ heap table stores the selected transition to each of seven members. Runtime
 adoption and snapshots use fixed-size state and perform no allocation,
 candidate search or note construction. Preparation and configuration changes
 may allocate. The observation ring retains 256 decisions while the clock
-continues. The silent renderer owns preview note gates. Host transport, MIDI
-output and audible playback remain future work.
+continues. The silent renderer owns preview note gates. The separate Notes
+product follows host transport and sends native note events to an instrument.
+See the [Zebra performance lesson](zebra-performance.md) for the host route.
 
 ## Inspect rendered notes
 
@@ -172,6 +173,9 @@ and sends no MIDI or audio. The separate Notes plug-in sends native host note
 events. Hearing them requires a routed instrument.
 
 ## Native Notes generator
+
+For a complete host setup and the two delayed-bass comparisons, follow the
+[Zebra performance lesson](zebra-performance.md).
 
 Build the separate generator with `make check-notes-clap`. The signed bundle
 is `target/Harmonic Grid Notes.clap`. The stereo preview remains a separate

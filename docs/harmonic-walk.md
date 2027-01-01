@@ -13,8 +13,9 @@ voicing controls and Rust examples.
 Use `cargo run --locked -- --renderer --windowed` to open the silent note
 renderer alongside the rhythm patch. The performance guide explains the
 preview gates, timed events and cleanup controls.
-The separate native Notes candidate is built with `make check-notes-clap`.
-See the performance guide for host routing and current limits.
+The separate native Notes product is built with `make check-notes-clap`.
+See the [Zebra performance lesson](zebra-performance.md) for host routing
+and the [performance guide](performance.md) for current limits.
 
 ## Prepare local checkouts
 
@@ -67,9 +68,9 @@ list produces a hold.
 
 - **Start** runs the visual clock at four subdivisions per quarter. **Stop**
   pauses it. **Step** advances one quarter and reanchors the clock while running.
-- Changing the relation or start chord rebuilds the session and stops it.
-  Edit the seed and click **Restart** to apply it. Restart reconstructs the
-  engine, clears the trace and replays from the selected start on the next step.
+- Changing the relation or start chord rebuilds the session with the active
+  seed. Edit the seed and click **Restart** to apply it. Restart reconstructs
+  the engine and clears the trace.
 - Length and base q changes apply on the next pulse. **Lock q=0** suppresses
   inversion and LFO modulation while retaining the base q. The optional sine
   LFO varies q over 32 pulses. Unlock to see the effect in the visual trace.
@@ -84,4 +85,6 @@ layout. Use tab 5 for Walk. The other four studies remain available.
 The clock is a UI scheduler, with at most one pulse per frame and no catch-up
 after a long gap. It has no sample-accurate host transport, audio or MIDI
 output. Editor state is per instance and is not saved in a host project.
-The CLAP editor uses the same controls at 1120 × 720 points.
+The stereo preview editor uses the same local controls at 1120 × 720 points.
+The Notes editor instead controls the host parameters and displays published
+performance state. Its clock follows host transport.

@@ -26,7 +26,10 @@ Walk, Voicing, Renderer and six Source pages are available through the host.
 The fixed-size Notes editor shares the interactive patch and displays
 published performance state. See the
 [performance guide](docs/performance.md) for routing, transport and current
-preparation limits. The Notes bundle generates no audio.
+preparation limits. The [Zebra performance lesson](docs/zebra-performance.md)
+walks through the articulated and legato comparisons using host controls.
+The Notes bundle generates no audio. Build it with `make check-notes-clap`
+to obtain `target/Harmonic Grid Notes.clap`.
 
 The editors use fixed 1120 × 720 point windows. The preview keeps local visual
 state. Notes controls are normal host parameters saved with the project.
