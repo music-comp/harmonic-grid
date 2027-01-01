@@ -8,4 +8,12 @@
 | C4 | Root demonstrates an early actual Zebra route in isolated Bitwig before final listening acceptance | open | Root's exact host/source/bundle/settings/actions/note/audio observation relay; automated host alone insufficient |
 | C5 | Reproducible prepared handoff supports documented fast/offline limits, independent instances, ordinary checkouts and every existing native/positive workflow | open | Part B refill/retirement/exhaustion/offline timing and capacity tests, clone/native regression receipts and final bundle provenance |
 
-Current Part A contributes C1/C2 and enables C4. Its finite cold64 reserve/guiless parameter subset cannot close C3/C5 or the whole slice. Full approved Part B follows continuously while root trials the early candidate. Actual musical Operator listening remains slice05/A5.
+Part A's early C1/C2 contribution is independently accepted by CDC at source
+`d2526547f99224a924e7a5990561addcbc9894cd`. See early-cdc-verification.md,
+early-candidate.md and artifacts/cc-evidence.md for actual normal/RT ABI,
+58-test/four-native regression receipts, signed frozen bundle and root recipe.
+Root installed the matching97b260b7 executable and verified destination signature/hash;
+Mac locked, live Bitwig trial pending. C4 awaits actual root host observations.
+The finite cold64 reserve and editorless parameter subset cannot close C3/C5
+or the whole slice. Full approved Part B remains required while root trials
+the early candidate. Actual musical Operator listening remains slice05/A5.
