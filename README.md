@@ -30,8 +30,9 @@ For the generative patch, run `cargo run --locked -- --study walk --windowed`.
 Click **Step** four times to follow the seeded trace. See the [walk guide](docs/harmonic-walk.md) for setup and controls.
 Open the independent source and destination sockets with
 `cargo run --locked -- --study walk --rhythms --windowed`.
-The [performance guide](docs/performance.md) explains routing and the silent
-Rust engine example.
+The [performance guide](docs/performance.md) explains routing, registered
+voice targets and the silent Rust examples. The Rhythm patch includes the
+voice monitor and its mode and register controls.
 Press **F** to toggle full screen or **Esc** to return to a window. These controls are exclusive to the standalone app.
 
 ## Shared controls

@@ -1,6 +1,7 @@
 //! Prepared, GUI-independent harmonic performance at sixteenth-note resolution.
 //! Construction and configuration may allocate. Ticks and snapshots do not.
 mod clock;
+mod voicing;
 pub use clock::{BlockTime, ClockError, ClockTick, VisualClock, schedule_block};
 use music_comp_mt::{
     harmony::{
@@ -10,6 +11,9 @@ use music_comp_mt::{
 };
 use oxurack_mod_turingmachine::{StepOutputs, TuringMachine};
 use std::f64::consts::TAU;
+pub use voicing::{
+    Register, VOICING_CAPACITY, VoiceSnapshot, Voicing, VoicingError, VoicingMode, VoicingTable,
+};
 
 /// Number of independently configurable pulse sources and destinations.
 pub const LANES: usize = 6;

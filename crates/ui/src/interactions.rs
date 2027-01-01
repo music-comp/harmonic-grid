@@ -456,3 +456,27 @@ fn rhythm_sockets_connect_fanout_disconnect_reset_and_edit() {
             .all(|d| app.grid.walk.engine.route(d).unwrap().is_none())
     );
 }
+
+#[test]
+fn voice_monitor_controls_restart_with_active_seed_and_show_real_lanes() {
+    use harmonic_grid_engine::{Register, VoicingMode};
+    let mut app = Session::default();
+    app.grid.open_rhythms();
+    app.frame(vec![]);
+    let [sources, _] = app.grid.rhythm_view.sockets.unwrap();
+    let origin = sources[0].min - vec2(8., 24.);
+    app.grid.walk.seed = 99;
+    app.grid.walk.step(0.);
+    app.click(origin + vec2(270., 432.)); // Open
+    let state = app.grid.walk.voices.snapshot();
+    assert_eq!(state.mode, VoicingMode::Open);
+    assert_eq!(state.current, [48, 53, 57, 62]);
+    assert_eq!(state.subdivision, None);
+    assert_eq!((app.grid.walk.seed, app.grid.walk.active_seed), (99, 42));
+    app.click(origin + vec2(72., 462.)); // C0–C2
+    let state = app.grid.walk.voices.snapshot();
+    assert_eq!(state.register, Register::new(12).unwrap());
+    assert_eq!(state.current, [12, 17, 21, 26]);
+    app.grid.walk.restart();
+    assert_eq!(app.grid.walk.active_seed, 99);
+}

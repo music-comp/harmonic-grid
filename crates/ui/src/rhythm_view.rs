@@ -33,15 +33,17 @@ impl RhythmView {
             return;
         }
         let mut open = self.open;
-        let pos = ctx.content_rect().center() - vec2(320., 210.);
+        let pos = ctx.content_rect().center() - vec2(320., 320.);
         Window::new("Rhythm patch")
             .id(Id::new("rhythm patch"))
             .open(&mut open)
             .default_pos(pos)
             .resizable(false)
             .collapsible(false)
+            .vscroll(true)
+            .default_height(610.)
             .show(ctx, |ui| {
-                let (area, _) = ui.allocate_exact_size(vec2(620., 390.), Sense::hover());
+                let (area, _) = ui.allocate_exact_size(vec2(620., 548.), Sense::hover());
                 let r = |x, y, w, h| Rect::from_min_size(area.min + vec2(x, y), vec2(w, h));
                 let p = ui.painter().clone();
                 let label = |x, y, text: &str, colour| {
@@ -287,11 +289,12 @@ impl RhythmView {
                     }
                 }
                 label(
-                    270.,
+                    265.,
                     361.,
-                    "Unpatched: quarter harmony, other lanes follow",
+                    "Default: quarter harmony · no articulation · voices follow",
                     SOFT,
                 );
+                crate::voice_view::draw(ui, area.min + vec2(0., 390.), patch);
             });
         self.open = open;
     }

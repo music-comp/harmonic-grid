@@ -5,6 +5,7 @@ mod interactions;
 mod patch;
 mod rhythm_view;
 mod studies;
+mod voice_view;
 mod walk;
 mod walk_view;
 mod widget;

@@ -1,5 +1,7 @@
 //! Editor controls for the shared performance engine.
-use harmonic_grid_engine::{Engine, HarmonyConfig, VisualClock};
+use harmonic_grid_engine::{
+    Engine, HarmonyConfig, Register, VisualClock, Voicing, VoicingMode, VoicingTable,
+};
 pub(crate) use harmonic_grid_engine::{LENGTHS, Reason};
 use music_comp_mt::harmony::DiatonicRelation;
 
@@ -23,10 +25,15 @@ pub(crate) struct WalkPatch {
     pub bpm: f64,
     pub running: bool,
     pub engine: Engine,
+    pub voices: Voicing,
     clock: VisualClock,
 }
 impl Default for WalkPatch {
     fn default() -> Self {
+        let engine = Engine::prepare(HarmonyConfig::default()).expect("valid defaults");
+        let table = VoicingTable::prepare(engine.space(), VoicingMode::Close, Register::default())
+            .expect("valid default catalogue");
+        let voices = Voicing::new(table, 1).expect("valid start");
         Self {
             seed: 42,
             active_seed: 42,
@@ -38,7 +45,8 @@ impl Default for WalkPatch {
             lfo: false,
             bpm: 120.,
             running: false,
-            engine: Engine::prepare(HarmonyConfig::default()).expect("valid defaults"),
+            engine,
+            voices,
             clock: VisualClock::default(),
         }
     }
@@ -57,11 +65,22 @@ impl WalkPatch {
         self.engine
             .restart(config)
             .expect("validated editor controls");
+        self.voices.reset(self.start).expect("validated start");
         self.active_seed = seed;
         self.stop();
     }
     pub fn restart(&mut self) {
         self.reset(self.seed);
+    }
+    pub fn configure_voices(&mut self, mode: VoicingMode, register: Register) {
+        let current = self.voices.snapshot();
+        if current.mode == mode && current.register == register {
+            return;
+        }
+        let table = VoicingTable::prepare(self.engine.space(), mode, register)
+            .expect("validated catalogue and register");
+        self.voices = Voicing::new(table, self.start).expect("validated start");
+        self.reset(self.active_seed);
     }
     pub fn select(&mut self, start: usize, relation: DiatonicRelation) {
         if self.start != start || self.relation != relation {
@@ -77,7 +96,8 @@ impl WalkPatch {
         self.engine
             .set_parameters(self.length, self.q, self.locked, self.lfo)
             .expect("validated editor controls");
-        self.engine.tick_next();
+        let frame = self.engine.tick_next();
+        self.voices.consume(&frame).expect("matching engine frame");
     }
     fn initialize(&mut self) {
         if self.engine.snapshot().next_subdivision == 0 {

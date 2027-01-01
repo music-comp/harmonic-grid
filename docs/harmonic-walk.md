@@ -7,8 +7,9 @@ to pass stereo audio through unchanged.
 
 The shared clock now uses four sixteenth subdivisions per quarter, with one
 default harmonic decision per quarter. Open **Rhythm patch** to route the
-independent sources. See the [performance guide](performance.md) for the
-current clock, routing and Rust example.
+independent sources and inspect the registered voice lanes. See the
+[performance guide](performance.md) for the current clock, routing,
+voicing controls and Rust examples.
 
 ## Prepare local checkouts
 

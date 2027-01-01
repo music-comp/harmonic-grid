@@ -69,3 +69,36 @@ fn prepared_processing_never_allocates_or_frees() {
     let control = COUNTS.with(|c| c.replace(None).unwrap());
     assert!(control.0 > 0 && control.1 > 0);
 }
+
+#[test]
+fn voicing_updates_snapshots_and_fanout_are_allocation_free() {
+    use harmonic_grid_engine::{
+        Destination, Register, SourceId, Voicing, VoicingMode, VoicingTable,
+    };
+    let mut engine = Engine::prepare(HarmonyConfig::default()).unwrap();
+    let table =
+        VoicingTable::prepare(engine.space(), VoicingMode::Close, Register::default()).unwrap();
+    let mut voices = Voicing::new(table, 1).unwrap();
+    engine
+        .connect(Destination::Articulation, Some(SourceId::new(1).unwrap()))
+        .unwrap();
+    engine
+        .connect(Destination::Voice(0), Some(SourceId::new(2).unwrap()))
+        .unwrap();
+    COUNTS.with(|c| c.set(Some((0, 0))));
+    for _ in 0..2000 {
+        voices.consume(&engine.tick_next()).unwrap();
+        black_box(voices.snapshot());
+    }
+    for dest in Destination::ALL {
+        engine
+            .connect(dest, Some(SourceId::new(0).unwrap()))
+            .unwrap();
+    }
+    for _ in 0..2000 {
+        voices.consume(&engine.tick_next()).unwrap();
+        black_box(voices.snapshot());
+    }
+    let observed = COUNTS.with(|c| c.replace(None).unwrap());
+    assert_eq!(observed, (0, 0));
+}
