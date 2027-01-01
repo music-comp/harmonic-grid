@@ -128,7 +128,11 @@ impl Grid {
             );
         }
         let start = (rect.center().x - 221.).min(rect.right() - 625.).max(44.);
-        let switcher = Rect::from_min_size(pos2(start, y - 17.), vec2(392., 34.));
+        let compact = rect.width() < 840.;
+        let switcher = Rect::from_min_size(
+            pos2(start, y - 17.),
+            vec2(if compact { 376. } else { 392. }, 34.),
+        );
         p.rect_filled(switcher, 8., PAPER);
         let mut x = start + 3.;
         for ((study, width), key) in Study::ALL.into_iter().zip([90., 98., 68., 62., 62.]).zip([
@@ -138,12 +142,15 @@ impl Grid {
             Key::Num4,
             Key::Num5,
         ]) {
+            let width = width * if compact { 0.94 } else { 1. };
             let tab = Rect::from_min_size(pos2(x, y - 14.), vec2(width, 28.));
             x += width + 2.;
             let hit = ui
                 .interact(tab, Id::new(study.title()), Sense::click())
                 .on_hover_cursor(CursorIcon::PointingHand);
-            if (hit.clicked() || ui.input(|i| i.modifiers.is_none() && i.key_pressed(key)))
+            if (hit.clicked()
+                || (!ui.ctx().egui_wants_keyboard_input()
+                    && ui.input(|i| i.modifiers.is_none() && i.key_pressed(key))))
                 && study != self.study
             {
                 self.select_study(study);
@@ -183,12 +190,15 @@ impl Grid {
                 Stroke::new(1_f32, MAJOR),
             );
             if tool(ui, button(33., 34.), "full", "Toggle full screen (F)")
-                || ui.input(|i| i.key_pressed(Key::F))
+                || (!ui.ctx().egui_wants_keyboard_input() && ui.input(|i| i.key_pressed(Key::F)))
             {
                 ui.ctx()
                     .send_viewport_cmd(ViewportCommand::Fullscreen(!full));
             }
-            if ui.input(|i| i.key_pressed(Key::Escape)) && full {
+            if !ui.ctx().egui_wants_keyboard_input()
+                && ui.input(|i| i.key_pressed(Key::Escape))
+                && full
+            {
                 ui.ctx()
                     .send_viewport_cmd(ViewportCommand::Fullscreen(false));
             }
@@ -206,7 +216,9 @@ impl Grid {
                 },
             );
         }
-        if centre || ui.input(|i| i.key_pressed(Key::Home)) {
+        if centre
+            || (!ui.ctx().egui_wants_keyboard_input() && ui.input(|i| i.key_pressed(Key::Home)))
+        {
             if self.study == Study::Walk {
                 self.walk_layout.centre(&mut self.canvas);
             } else if self.study == Study::Palette {

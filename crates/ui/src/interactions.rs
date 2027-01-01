@@ -282,3 +282,94 @@ fn automatic_frame_draws_new_machine_and_walk_readouts_together() {
     assert!(labels.iter().any(|s| s.contains("Now  Fmaj7 [3]")));
     assert!(labels.contains(&"Fmaj7"));
 }
+
+fn key(key: Key, modifiers: Modifiers) -> Event {
+    Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }
+}
+
+#[test]
+fn seed_editor_owns_numeric_keys_until_restart() {
+    let mut app = Session::default();
+    app.frame(vec![]);
+    app.click(pos2(582., 161.));
+    app.click(pos2(582., 161.));
+    assert!(app.ctx.egui_wants_keyboard_input());
+    app.frame(vec![key(Key::A, Modifiers::COMMAND)]);
+    for digit in ["1", "2", "3", "4", "5"] {
+        let k = match digit {
+            "1" => Key::Num1,
+            "2" => Key::Num2,
+            "3" => Key::Num3,
+            "4" => Key::Num4,
+            _ => Key::Num5,
+        };
+        app.frame(vec![key(k, Modifiers::NONE), Event::Text(digit.into())]);
+        assert!(app.grid.study == Study::Walk);
+    }
+    let out = app.frame(vec![key(Key::F, Modifiers::NONE)]);
+    assert!(
+        !out.viewport_output[&ViewportId::ROOT]
+            .commands
+            .iter()
+            .any(|c| matches!(c, ViewportCommand::Fullscreen(_)))
+    );
+    app.frame(vec![key(Key::Enter, Modifiers::NONE)]);
+    assert_eq!(app.grid.walk.seed, 12345);
+    assert_eq!(app.grid.walk.active_seed, 42);
+    app.click(pos2(272., 167.));
+    assert_eq!(app.grid.walk.active_seed, 12345);
+    app.click(pos2(30., 135.));
+    assert!(!app.ctx.egui_wants_keyboard_input());
+    app.frame(vec![key(Key::Num2, Modifiers::NONE)]);
+    assert!(app.grid.study == Study::Neighbours);
+}
+
+#[test]
+fn narrow_toolbar_keeps_last_tab_and_zoom_out_separate() {
+    let mut app = Session::default();
+    app.grid.study = Study::Palette;
+    let mut frame = |events| {
+        let input = RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(680., 490.))),
+            events,
+            ..Default::default()
+        };
+        let mut out = app.ctx.run_ui(input, |ui| app.grid.show(ui));
+        out.textures_delta.clear();
+    };
+    let click = |pos, pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    frame(vec![]);
+    frame(vec![
+        Event::PointerMoved(pos2(410., 27.)),
+        click(pos2(410., 27.), true),
+    ]);
+    frame(vec![click(pos2(410., 27.), false)]);
+    assert!(app.grid.study == Study::Walk);
+    let input = |events| RawInput {
+        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(680., 490.))),
+        events,
+        ..Default::default()
+    };
+    for events in [
+        vec![
+            Event::PointerMoved(pos2(440., 27.)),
+            click(pos2(440., 27.), true),
+        ],
+        vec![click(pos2(440., 27.), false)],
+    ] {
+        let mut out = app.ctx.run_ui(input(events), |ui| app.grid.show(ui));
+        out.textures_delta.clear();
+    }
+    assert_eq!(app.grid.canvas.zoom, 0.9);
+}
