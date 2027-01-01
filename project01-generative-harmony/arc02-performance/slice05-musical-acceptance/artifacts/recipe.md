@@ -52,7 +52,7 @@ Leave the six source pages at their defaults.
 | 3 | Division | 16 / 10 | 45 |
 | 4 | Division | 1 / 0 | 46 |
 | 5 | Euclidean | 16 / 5 / 0 | 47 |
-| 6 | Turing bit 0 | 16 | 48 |
+| 6 | Turing bit 0 | Span16 unused by Turing; bit0 | 48 |
 
 All source TM lengths are 8 and q is 0.5. Enable Arm and Play from
 the start. For the legato variant stop, change only Articulation to 0,
@@ -94,3 +94,8 @@ separately.
 
 No live result or Operator verdict is filled in here. Audio and the
 Bitwig project remain outside the repositories.
+
+Wording followup cc-prompt-iteration01.md is committed at
+c10cedd595d997238f03f47ac402145a103af761. It clarifies the Clock's
+transport/tempo/status display and the refill threshold at or below 32.
+The native candidate and live checklist remain unchanged.

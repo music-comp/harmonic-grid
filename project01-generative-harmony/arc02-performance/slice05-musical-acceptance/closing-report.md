@@ -28,3 +28,12 @@ for the actual Bitwig observations and Operator verdict. Root owns the live
 trial and listening. CDC and the fresh composition reviewer own independent
 disposition. No installation, host control, audio asset or sibling mutation
 was performed by CC.
+
+## Wording followup
+
+The bounded cc-prompt-iteration01.md correction is committed at
+c10cedd595d997238f03f47ac402145a103af761. Only
+docs/zebra-performance.md changed. The Clock follows transport and shows
+tempo/status, and the refill threshold is at or below 32. The source/index
+is clean and relinquished. The native candidate remains unchanged.
+All live and Operator gates remain open.

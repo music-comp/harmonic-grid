@@ -1,6 +1,6 @@
 # Arc 02 — Composition criteria
 
-**Current:** A1–A4 independently accepted at corrected3a558cdf by fresh Sol-high review; native70 tests/actual GUI/ordinary assembly accepted. Root installed verified normal d98af78c and repeated actual offline Zebra116/116 event proofs. A5/direct Bitwig/Duncan verdict remain open while Mac access is locked. Slice05 non-live documentation proceeds under its committed packet; ready handoff stops short of those live gates.
+**Current:** A1–A4 independently accepted at corrected3a558cdf by fresh Sol-high review; native70 tests/actual GUI/ordinary assembly accepted. Root installed verified normal d98af78c and repeated actual offline Zebra116/116 event proofs. Source/docs headc10cedd5 changes only4 Markdown files after native acceptance; non-live recipe independently accepted and ready handoff complete. A5/direct Bitwig/Duncan verdict remain open while Mac access is locked. See ready-handoff.md; no full arc close or later authority inferred.
 
 **Historical backend-stage status, superseded by current rows:**
 

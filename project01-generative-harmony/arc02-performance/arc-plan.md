@@ -2,6 +2,8 @@
 
 **Approved v1.0 · active · 2027-01-01**
 
+**Ready handoff:** native3a558cdf/A1–A4 and documentationc10cedd5 accepted, root installed verified Notes d98af78c, actual offline Zebra116/116 proofs retained. Actual Bitwig/Duncan A5 remains open while Mac access is locked. Root directs ready handoff short of those live gates; see ready-handoff.md. No approved scope dropped or full closure inferred.
+
 The approved goal is to hear the existing harmonic walk through Zebra on a Bitwig instrument track, with harmonic rhythm, articulation rhythm and all four individual voice rhythms independently patchable. Duncan approved this full draft and its behavior, then authorized all five slices through actual listening/closure using CDC Sol6.1 high and CC Luna6 high. Was: design-only, Arc01 authority ended; that execution hold is now superseded for Arc02 only. Commit this plan before implementation. Governing authority/preflight is in the parent project plan and planning AGENTS.md.
 
 ## The first thing to listen for
@@ -16,7 +18,7 @@ Start with the four voices D3 F3 A3 C4 and a sustained polyphonic patch. Use see
 | 9 | Articulation alone reattacks the held notes | Am7 | D3 G3 A3 C4 |
 | 10 | The bass takes its latest target, D3 → E3 | Am7 | E3 G3 A3 C4 |
 
-At subdivision8 the four notes spell **D7sus4**. The selected path never visited that chord. The two upper common tones remain uninterrupted on both pitch changes. The legato comparison disconnects the articulation pulse at9. This is the approved exact event/listening fixture, with C4=MIDI60; no listening result has yet occurred. Provide both variants as normal host-accessible programs/parameters so root can trigger them through Bitwig transport without requiring sandboxed editor access.
+At subdivision8 the four notes spell **D7sus4**. The selected path never visited that chord. The two upper common tones remain uninterrupted on both pitch changes. The legato comparison disconnects the articulation pulse at9. This approved exact event/listening fixture uses C4=MIDI60. Native and root's actual offline Zebra comparisons are now verified; direct Bitwig/Duncan listening remains open. Both variants are normal host-accessible parameters, so root can trigger them through Bitwig transport without requiring sandboxed editor access.
 
 ## Patch contract
 

@@ -22,3 +22,8 @@ The normal candidate remains the previously verified d98af78c executable.
 Its precise installed and offline comparisons are in root-zebra-current.md.
 The live checklist in recipe.md remains unfilled. No installation, Bitwig
 operation, audio asset, sibling change or independent acceptance is claimed.
+
+Followup cc-prompt-iteration01.md changed only docs/zebra-performance.md
+at c10cedd595d997238f03f47ac402145a103af761. The Clock description
+and refill threshold now match the implementation. Git diff --check
+passed and both attribution trailers are present. No tests were rerun.
