@@ -17,3 +17,12 @@ early-candidate.md and artifacts/cc-evidence.md for actual normal/RT ABI,
 Root installed the matching97b260b7 executable and verified destination signature/hash;
 Mac locked, live Bitwig trial pending. C4 awaits actual root host observations.
 B1 backend contribution independently accepted by CDC at d99dcad53f0b8cfe75496e605cf35df36d4f5612: backend-cdc-verification.md records65 tests, all native/actual-debug RT gates, independent invalid-control cleanup consumer and exact-hash actual sibling clones. B2 current packet is cc-prompt-iteration02.md, planned continuation for shared actual GUI, proven Baseview lifetime/input repair and complete native/ordinary assembly. All C1–C5 whole-slice rows stay open pending that assembly and root's actual host observations; no full-slice acceptance or Operator verdict inferred. Root's B1 warmed actual Zebra supplement is appended to artifacts/root-zebra-offline.md. Source/index assigned to original CC only after committed B2 packet.
+
+CC proposes complete C1, C2, C3 and C5 contributions at source
+55524a23b42a6dc284138fd9c46b6463c0c04982. The final shared editor,
+native lifecycle, all gates and ordinary sibling assembly are documented in
+closing-report.md and artifacts/cc-evidence.md. These are pending independent
+CDC review. C4 remains open for root-owned actual Bitwig playback and
+Operator listening. The earlier actual Zebra offline receipt does not settle it.
+
+CDC independent review01 at55524a23 passed68 tests/all native/actual-debug RT/own captures/ordinary clone gates, but found C3 no-fresh labels substituting requested seed/zero BPM/Stopped for unknown actual state. See cdc-verification-iteration01.md. Current bounded correction is cc-prompt-iteration03.md; source/index assigned to original CC after committed packet. Fresh Sol composition review holds A4 for this display correction, with unchanged audio proofs retained and A5 actual Bitwig/User still open. Source555 remains a tested actual-Zebra/native trial candidate, not final CDC acceptance.

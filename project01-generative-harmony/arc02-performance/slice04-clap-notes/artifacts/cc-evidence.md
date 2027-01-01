@@ -137,3 +137,63 @@ Debug guard executable SHA256
 See backend-candidate.md. B2 GUI/lifecycle/final assembly and root-owned
 host/listening acceptance remain open. No install, Bitwig action, sibling
 mutation, or independent acceptance is claimed.
+## Part B2 — shared editor and final candidate
+
+Read the current cc-prompt-iteration02.md, prior packets and accepted backend,
+part-b-design.md and gui-preflight.md. Source/index was assigned at
+d99dcad53f0b8cfe75496e605cf35df36d4f5612. The source candidate is
+55524a23b42a6dc284138fd9c46b6463c0c04982. Both required attribution
+trailers are contiguous. Source is clean and relinquished on return.
+
+The actual shared view takes typed edits and fixed published inspection.
+The Notes adapter uses normal ParamSetter gestures and no musical engine.
+Requested raw source fields remain distinct from effective wrapped/clamped
+fields. Focused tests cover rotation-only and span-only edits, untouched
+raw hits/phase and unrelated automation. Inspection carries actual current
+choices and accepted gates. Snapshot freshness, sequence/loss and resource
+status remain visible. The local adapter retains the existing clock and Step.
+
+Baseview provenance is in vendor/baseview/UPSTREAM.md. Comparison against
+the independently prepared fixed prototype showed only the excluded registry
+and repository markers and the added provenance document. The patch changes
+the macOS deallocator and three ignored keyboard superclass dispatches.
+The normal, registered-subclass and installed-subclass paths passed for both
+products, including two editors, two cycles, key/modifier dispatch, resize
+checks and autorelease drain. Host classes remain host-owned.
+
+Final make check passed 68 tests with fmt and strict Clippy. The locked
+rhythm_walk, voiced_walk and rendered_walk examples exited 0. The combined
+make check-clap check-editor app check-notes-clap check-notes-clap-rt
+check-notes-editor command exited 0. Normal and true-debug RT Notes ABI
+checks passed the ten partition traces, mixed transport, eight rejection
+positions, state/control and threaded refill checks. The inherited private
+wrapper still warns about two unused variables in state.rs.
+
+Actual native Notes framebuffer captures are native-notes.png and
+native-notes-rhythm.png. The native checker processes instance A to sample
+96001 at 48 kHz/60 BPM, then pumps fresh one-sample callbacks while B stays
+stopped. The view shows the real subdivision-eight Am7 target and D3
+waiting for E3 with D3/G3/A3/C4 accepted gates. Capture uses the bound native
+GL context on the GUI thread and a previously rendered front buffer after
+fresh observations. Initial capture showed Updating. The corrected capture
+was viewed and retained. SHA256 respectively
+757ca3dae3636d0e8d7d0f27f73aa376f684c0d928495dc5671fd37856254133
+and 03ff88b4e9afcece8da6c3f627efe45bdb7cbb391f51502ce338181bb2c8ccd3.
+This fixture establishes rendering and published state, not live listening.
+
+Normal source bundle executable SHA256 values are
+4459fbabb0dd47d307cc51305faa9afbfe727d0eae22e6c39f2cc02771f63653
+(app), 2552f20cf98bb96f156b8709287784b79a7d98d5a4a5bfc69fdff5e59d829e85
+(preview), 6e10ce6d5d1a58263ba6d6f60de14f04da196b0d88a4481ac600de3c3cb81cdd
+(Notes). The separate debug RT Notes executable is
+72c469a1fb4f70b41930020ea65446df70b41ca911ea5a2c330a85f369f04c13.
+The make targets ad-hoc signed the bundles. No install or host operation
+was performed.
+
+Fresh ordinary local clones at /private/tmp/hg-b2-ordinary-final were clean
+at HG 55524a23b42a6dc284138fd9c46b6463c0c04982, mt-rs
+4fdcd42d8403995258faa91d58588c58fd5420b2 and Oxurack
+f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7. Locked offline macOS-filtered
+metadata and make app clap notes-clap passed. All three signatures verified.
+The fresh clone executable hashes are in closing-report.md. The unfiltered
+offline metadata attempt failed on uncached android-activity 0.6.2.
