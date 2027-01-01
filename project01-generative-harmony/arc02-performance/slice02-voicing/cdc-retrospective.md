@@ -1,0 +1,7 @@
+# CDC retrospective — Slice02
+
+Accepted8b1ec0c0 after independent43-test/four-native-gate/two-example/framebuffer reproduction. The finite prepared table kept actual allocating mt-rs assignment costs outside runtime while stable target/current separation made delayed harmony inspectable. Exhaustive Cartesian pitch-class enumeration and owner assignment checks distinguish a correct table from a plausibly sounding heuristic. The exact D7sus4 intermediate and56/112 inversion observations are now delivered through real engine examples/tests, without overstating a period or hearing result.
+
+CC recorded and corrected staging/compiler/test-fixture/native clipping failures before return. The source-grounded packet kept repairs within existing scope; CLI-driven capture avoided the prior CUA stall, and explicit retained-positive requirements preserved the restored tests. Native inspection caught window-height behavior before acceptance; scroll support and complete monitor are independently confirmed.
+
+Carry forward: preserve private table/runtime ownership in the audio adapter, and expose current pitch separately from actual accepted gate/pending onset in the renderer. Future mode/window configuration must not call prepare in audio processing. Keep the exact event proof distinct from actual Zebra sound. No framework or new project-wide policy change is justified. Whole Arc02 work continues.
